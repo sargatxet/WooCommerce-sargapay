@@ -164,18 +164,19 @@ $tx_internal = json_decode(json_encode([[
 $res_internal = $koios_main->evaluate_tx_info($tx_internal, $pay_addr, 15.5, $order_ts);
 assert_equals(0, $res_internal->confirmations, 'Internal self-spend transaction is ignored');
 
-// Stale transaction before order creation ignored
+// Stale transaction before order creation (beyond 60s clock-skew grace) ignored
 $tx_old = json_decode(json_encode([[
-    'tx_timestamp'      => $order_ts - 10,
+    'tx_timestamp'      => $order_ts - 120,
     'num_confirmations' => 100,
     'inputs'            => [['payment_addr' => ['bech32' => 'addr1q_customer']]],
     'outputs'           => [['payment_addr' => ['bech32' => $pay_addr], 'value' => '50000000']],
 ]]));
 $res_old = $koios_main->evaluate_tx_info($tx_old, $pay_addr, 15.5, $order_ts);
-assert_equals(0, $res_old->confirmations, 'Transaction older than order timestamp is ignored');
+assert_equals(0, $res_old->confirmations, 'Transaction older than order timestamp (beyond 60s grace) is ignored');
 
 // Test 3f: Real Koios v1 tx_info payload (block_height without num_confirmations)
 $tx_v1_height = json_decode(json_encode([[
+    'tx_hash'      => 'aa5600d6fdf67949458073161535e5a76ba5b77556ee7eea77163982024f8e82',
     'tx_timestamp' => $order_ts + 45,
     'block_height' => 4931774,
     'inputs'       => [['payment_addr' => ['bech32' => 'addr_test1q_customer']]],
@@ -183,6 +184,31 @@ $tx_v1_height = json_decode(json_encode([[
 ]]));
 $res_height = $koios_main->evaluate_tx_info($tx_v1_height, $pay_addr, 10.0, $order_ts, 4931781);
 assert_equals(8, $res_height->confirmations, 'Koios v1 block_height calculates confirmations from tip height');
+assert_equals('aa5600d6fdf67949458073161535e5a76ba5b77556ee7eea77163982024f8e82', $res_height->tx_hash, 'Confirmed payment returns matched tx_hash');
+assert_equals(10000000, $res_height->received_lovelace, 'Confirmed payment returns received_lovelace');
+
+// Test 3g: Partial payment reports received_lovelace while confirmations remain 0
+$tx_partial = json_decode(json_encode([[
+    'tx_hash'      => 'bb1100d6fdf67949458073161535e5a76ba5b77556ee7eea77163982024f8e82',
+    'tx_timestamp' => $order_ts + 20,
+    'block_height' => 4931770,
+    'inputs'       => [['payment_addr' => ['bech32' => 'addr_test1q_customer']]],
+    'outputs'      => [['payment_addr' => ['bech32' => $pay_addr], 'value' => '4000000']],
+]]));
+$res_partial = $koios_main->evaluate_tx_info($tx_partial, $pay_addr, 10.0, $order_ts, 4931781);
+assert_equals(0, $res_partial->confirmations, 'Partial payment stays at 0 confirmations');
+assert_equals(4000000, $res_partial->received_lovelace, 'Partial payment reports received_lovelace');
+
+// Test 3h: 60-second clock-skew grace accepts tx timestamped 30s before order_ts
+$tx_skew = json_decode(json_encode([[
+    'tx_hash'      => 'cc2200d6fdf67949458073161535e5a76ba5b77556ee7eea77163982024f8e82',
+    'tx_timestamp' => $order_ts - 30,
+    'block_height' => 4931775,
+    'inputs'       => [['payment_addr' => ['bech32' => 'addr_test1q_customer']]],
+    'outputs'      => [['payment_addr' => ['bech32' => $pay_addr], 'value' => '10000000']],
+]]));
+$res_skew = $koios_main->evaluate_tx_info($tx_skew, $pay_addr, 10.0, $order_ts, 4931781);
+assert_equals(7, $res_skew->confirmations, 'Clock-skew grace window accepts tx within 60s of order creation');
 
 echo "\nPHP Tests Summary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

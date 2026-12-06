@@ -120,12 +120,17 @@ class Sargapay_Provider_Blockfrost implements Sargapay_Blockchain_Provider
         );
     }
 
+    /** Clock-skew tolerance (seconds) between store server clock and Cardano block_time. */
+    const CLOCK_SKEW_GRACE_SECONDS = 60;
+
     public function get_confirmations($payment_address, $payment_amount, $order_created_ts)
     {
-        $result                = new stdClass();
-        $result->error         = 0;
-        $result->error_msg     = '';
-        $result->confirmations = 0;
+        $result                    = new stdClass();
+        $result->error             = 0;
+        $result->error_msg         = '';
+        $result->confirmations     = 0;
+        $result->tx_hash           = '';
+        $result->received_lovelace = 0;
 
         $addr_res = $this->request('GET', 'addresses/' . rawurlencode($payment_address));
         if ($addr_res['code'] === 404 || (isset($addr_res['body']->status_code) && (int) $addr_res['body']->status_code === 404)) {
@@ -148,8 +153,10 @@ class Sargapay_Provider_Blockfrost implements Sargapay_Blockchain_Provider
         }
 
         $expected_lovelace    = (int) round((float) $payment_amount * 1000000);
+        $min_allowed_ts       = max(0, (int) $order_created_ts - self::CLOCK_SKEW_GRACE_SECONDS);
         $accumulated_lovelace = 0;
         $min_confirmations    = null;
+        $matched_tx_hash      = '';
 
         foreach ($txs_res['body'] as $tx_item) {
             if (empty($tx_item->tx_hash)) {
@@ -165,7 +172,7 @@ class Sargapay_Provider_Blockfrost implements Sargapay_Blockchain_Provider
                 continue;
             }
 
-            if ((int) $block_res['body']->time < (int) $order_created_ts) {
+            if ((int) $block_res['body']->time < $min_allowed_ts) {
                 continue;
             }
 
@@ -198,17 +205,22 @@ class Sargapay_Provider_Blockfrost implements Sargapay_Blockchain_Provider
 
             if ($tx_lovelace > 0) {
                 $accumulated_lovelace += $tx_lovelace;
+                $matched_tx_hash = (string) $tx_item->tx_hash;
                 $tx_confs = (int) $block_res['body']->confirmations;
                 if ($min_confirmations === null || $tx_confs < $min_confirmations) {
                     $min_confirmations = $tx_confs;
                 }
                 if ($accumulated_lovelace >= $expected_lovelace) {
-                    $result->confirmations = $min_confirmations;
+                    $result->confirmations     = $min_confirmations;
+                    $result->tx_hash           = $matched_tx_hash;
+                    $result->received_lovelace = $accumulated_lovelace;
                     return $result;
                 }
             }
         }
 
+        $result->tx_hash           = $matched_tx_hash;
+        $result->received_lovelace = $accumulated_lovelace;
         return $result;
     }
 

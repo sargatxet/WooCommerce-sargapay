@@ -114,42 +114,112 @@ class Sargapay_Provider_Koios implements Sargapay_Blockchain_Provider
         return array('ok' => false, 'error' => $msg);
     }
 
+    /** Clock-skew tolerance (seconds) between store server clock and Cardano block_time. */
+    const CLOCK_SKEW_GRACE_SECONDS = 60;
+
+    /**
+     * Fetch current chain tip block height from Koios /tip.
+     *
+     * @return int|null
+     */
+    public function get_tip_height()
+    {
+        $tip_res = $this->request('GET', 'tip');
+        if ($tip_res['code'] === 200 && is_array($tip_res['body']) && !empty($tip_res['body'][0])) {
+            if (isset($tip_res['body'][0]->block_height)) {
+                return (int) $tip_res['body'][0]->block_height;
+            }
+            if (isset($tip_res['body'][0]->block_no)) {
+                return (int) $tip_res['body'][0]->block_no;
+            }
+        }
+        return null;
+    }
+
     public function get_confirmations($payment_address, $payment_amount, $order_created_ts)
     {
-        $result                = new stdClass();
-        $result->error         = 0;
-        $result->error_msg     = '';
-        $result->confirmations = 0;
+        $batch = $this->get_batch_confirmations(array(
+            array(
+                'key'              => 'single',
+                'address'          => $payment_address,
+                'amount'           => (float) $payment_amount,
+                'order_created_ts' => (int) $order_created_ts,
+            ),
+        ));
+        return $batch['single'];
+    }
 
+    /**
+     * Batch-validate multiple pending orders using at most 3 Koios HTTP calls total
+     * (1x /address_txs, 1x /tx_info, 1x /tip) instead of 3 calls per order.
+     *
+     * @param array $items List of ['key' => mixed, 'address' => string, 'amount' => float, 'order_created_ts' => int].
+     * @return array Map of key => stdClass confirmation result.
+     */
+    public function get_batch_confirmations(array $items)
+    {
+        $results = array();
+        if (empty($items)) {
+            return $results;
+        }
+
+        $addresses = array();
+        foreach ($items as $item) {
+            $res                    = new stdClass();
+            $res->error             = 0;
+            $res->error_msg         = '';
+            $res->confirmations     = 0;
+            $res->tx_hash           = '';
+            $res->received_lovelace = 0;
+            $results[$item['key']]  = $res;
+            $addresses[]            = $item['address'];
+        }
+
+        $unique_addresses = array_values(array_unique($addresses));
         $txs_res = $this->request('POST', 'address_txs', array(
-            '_addresses' => array($payment_address),
+            '_addresses' => $unique_addresses,
         ));
 
         if ($txs_res['code'] !== 200 || !is_array($txs_res['body'])) {
-            $result->error     = $txs_res['code'] ?: 500;
-            $result->error_msg = !empty($txs_res['err']) ? $txs_res['err'] : 'Koios address_txs request failed';
-            return $result;
+            $err_code = $txs_res['code'] ?: 500;
+            $err_msg  = !empty($txs_res['err']) ? $txs_res['err'] : 'Koios address_txs request failed';
+            foreach ($items as $item) {
+                $results[$item['key']]->error     = $err_code;
+                $results[$item['key']]->error_msg = $err_msg;
+            }
+            return $results;
         }
 
         if (empty($txs_res['body'])) {
-            $result->error     = 404;
-            $result->error_msg = 'No transactions found for address';
-            return $result;
+            foreach ($items as $item) {
+                $results[$item['key']]->error     = 404;
+                $results[$item['key']]->error_msg = 'No transactions found for address';
+            }
+            return $results;
+        }
+
+        // Collect all candidate hashes across all items (applying clock-skew grace window).
+        $earliest_ts = null;
+        foreach ($items as $item) {
+            $min_ts = max(0, (int) $item['order_created_ts'] - self::CLOCK_SKEW_GRACE_SECONDS);
+            if ($earliest_ts === null || $min_ts < $earliest_ts) {
+                $earliest_ts = $min_ts;
+            }
         }
 
         $candidate_hashes = array();
         foreach ($txs_res['body'] as $tx_entry) {
-            if (isset($tx_entry->block_time, $tx_entry->tx_hash) && (int) $tx_entry->block_time >= (int) $order_created_ts) {
-                $candidate_hashes[] = $tx_entry->tx_hash;
+            if (isset($tx_entry->block_time, $tx_entry->tx_hash) && (int) $tx_entry->block_time >= (int) $earliest_ts) {
+                $candidate_hashes[$tx_entry->tx_hash] = true;
             }
         }
 
         if (empty($candidate_hashes)) {
-            return $result;
+            return $results;
         }
 
         $info_res = $this->request('POST', 'tx_info', array(
-            '_tx_hashes'   => $candidate_hashes,
+            '_tx_hashes'   => array_keys($candidate_hashes),
             '_inputs'      => true,
             '_metadata'    => false,
             '_assets'      => false,
@@ -159,22 +229,28 @@ class Sargapay_Provider_Koios implements Sargapay_Blockchain_Provider
         ));
 
         if ($info_res['code'] !== 200 || !is_array($info_res['body'])) {
-            $result->error     = $info_res['code'] ?: 500;
-            $result->error_msg = !empty($info_res['err']) ? $info_res['err'] : 'Koios tx_info request failed';
-            return $result;
-        }
-
-        $tip_res    = $this->request('GET', 'tip');
-        $tip_height = null;
-        if ($tip_res['code'] === 200 && is_array($tip_res['body']) && !empty($tip_res['body'][0])) {
-            if (isset($tip_res['body'][0]->block_height)) {
-                $tip_height = (int) $tip_res['body'][0]->block_height;
-            } elseif (isset($tip_res['body'][0]->block_no)) {
-                $tip_height = (int) $tip_res['body'][0]->block_no;
+            $err_code = $info_res['code'] ?: 500;
+            $err_msg  = !empty($info_res['err']) ? $info_res['err'] : 'Koios tx_info request failed';
+            foreach ($items as $item) {
+                $results[$item['key']]->error     = $err_code;
+                $results[$item['key']]->error_msg = $err_msg;
             }
+            return $results;
         }
 
-        return $this->evaluate_tx_info($info_res['body'], $payment_address, $payment_amount, $order_created_ts, $tip_height);
+        $tip_height = $this->get_tip_height();
+
+        foreach ($items as $item) {
+            $results[$item['key']] = $this->evaluate_tx_info(
+                $info_res['body'],
+                $item['address'],
+                (float) $item['amount'],
+                (int) $item['order_created_ts'],
+                $tip_height
+            );
+        }
+
+        return $results;
     }
 
     /**
@@ -189,17 +265,21 @@ class Sargapay_Provider_Koios implements Sargapay_Blockchain_Provider
      */
     public function evaluate_tx_info(array $tx_infos, $payment_address, $payment_amount, $order_created_ts, $tip_height = null)
     {
-        $result                = new stdClass();
-        $result->error         = 0;
-        $result->error_msg     = '';
-        $result->confirmations = 0;
+        $result                    = new stdClass();
+        $result->error             = 0;
+        $result->error_msg         = '';
+        $result->confirmations     = 0;
+        $result->tx_hash           = '';
+        $result->received_lovelace = 0;
 
-        $expected_lovelace = (int) round((float) $payment_amount * 1000000);
+        $expected_lovelace    = (int) round((float) $payment_amount * 1000000);
+        $min_allowed_ts       = max(0, (int) $order_created_ts - self::CLOCK_SKEW_GRACE_SECONDS);
         $accumulated_lovelace = 0;
-        $min_confirmations = null;
+        $min_confirmations    = null;
+        $matched_tx_hash      = '';
 
         foreach ($tx_infos as $tx) {
-            if (!isset($tx->tx_timestamp) || (int) $tx->tx_timestamp < (int) $order_created_ts) {
+            if (!isset($tx->tx_timestamp) || (int) $tx->tx_timestamp < $min_allowed_ts) {
                 continue;
             }
 
@@ -230,6 +310,9 @@ class Sargapay_Provider_Koios implements Sargapay_Blockchain_Provider
 
             if ($tx_lovelace > 0) {
                 $accumulated_lovelace += $tx_lovelace;
+                if (!empty($tx->tx_hash)) {
+                    $matched_tx_hash = (string) $tx->tx_hash;
+                }
                 if (isset($tx->num_confirmations)) {
                     $tx_confs = (int) $tx->num_confirmations;
                 } elseif ($tip_height !== null && isset($tx->block_height) && (int) $tx->block_height > 0) {
@@ -241,12 +324,16 @@ class Sargapay_Provider_Koios implements Sargapay_Blockchain_Provider
                     $min_confirmations = $tx_confs;
                 }
                 if ($accumulated_lovelace >= $expected_lovelace) {
-                    $result->confirmations = $min_confirmations;
+                    $result->confirmations     = $min_confirmations;
+                    $result->tx_hash           = $matched_tx_hash;
+                    $result->received_lovelace = $accumulated_lovelace;
                     return $result;
                 }
             }
         }
 
+        $result->tx_hash           = $matched_tx_hash;
+        $result->received_lovelace = $accumulated_lovelace;
         return $result;
     }
 
