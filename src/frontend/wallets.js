@@ -211,7 +211,7 @@ async function payWithExtension(walletKey) {
     const recipientAddress = utils.getAddressFromString(paymentAddressStr)
 
     const tx = new Transaction({
-      params: {
+      protocolParams: {
         minFeeA: BigInt(params.minFeeA ?? 44),
         minFeeB: BigInt(params.minFeeB ?? 155381),
         stakeKeyDeposit: BigInt(params.stakeKeyDeposit ?? 2000000),
@@ -223,7 +223,7 @@ async function payWithExtension(walletKey) {
       },
     })
 
-    tx.paymentTransaction({
+    const paymentTx = tx.paymentTransaction({
       inputs,
       outputs: [
         {
@@ -236,14 +236,14 @@ async function payWithExtension(walletKey) {
       ttl: Number(current_slot) + 3600,
     })
 
-    const unsignedBuilt = tx.buildTransaction()
+    const unsignedBuilt = paymentTx.buildTransaction()
 
     setLoader(true, config.i18n.signing)
     const witnessCborHex = await api.signTx(unsignedBuilt.payload, false)
     const witnesses = decodeWitnessSet(witnessCborHex)
-    witnesses.forEach(w => tx.addWitness(w))
+    witnesses.forEach(w => paymentTx.addWitness(w))
 
-    const signedBuilt = tx.buildTransaction()
+    const signedBuilt = paymentTx.buildTransaction()
 
     setLoader(true, config.i18n.submitting)
     let txHash
