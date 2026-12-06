@@ -128,34 +128,6 @@ class Sargapay_Admin
         $version = $this->version;
         
         wp_enqueue_script($this->plugin_name);
-
-        wp_print_script_tag(
-            array(
-                'id' => 'cardano_lib_bg',
-                'src' => esc_url(SARGAPAY_URL . 'paymentGateway/cardano/assets/js/cardano-serialization-lib-asmjs/cardano_serialization_lib_bg.js'),
-                'defer' => true,
-                'type' => 'module'
-            )
-        );
-
-        wp_print_script_tag(
-            array(
-                'id' => 'cardano_asm',
-                'src' => esc_url(SARGAPAY_URL . 'paymentGateway/cardano/assets/js/cardano-serialization-lib-asmjs/cardano_serialization_lib.asm.js'),
-                'defer' => true,
-                'type' => 'module'
-            )
-        );
-
-        wp_print_script_tag(
-            array(
-                'id' => 'cardano_serialization_lib',
-                'src' => esc_url(SARGAPAY_URL . 'paymentGateway/cardano/assets/js/cardano-serialization-lib-asmjs/cardano_serialization_lib.js'),
-                'defer' => true,
-                'type' => 'module'
-            )
-        );
-
         wp_enqueue_style($this->plugin_name, SARGAPAY_URL . 'build/admin/style-settings.css', array('wp-components'), $version);
 
         $localize = array(
@@ -217,6 +189,46 @@ class Sargapay_Admin
                 'permission_callback' => [$this, 'check_permission'],
             )
         );
+        register_rest_route(
+            $namespace,
+            '/test-mpk',
+            array(
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => [$this, 'test_mpk_address'],
+                'permission_callback' => [$this, 'check_permission'],
+            )
+        );
+    }
+
+    /**
+     * Derive a Mainnet + Preview address preview in pure PHP for the Admin "Test Public Key" button.
+     */
+    public function test_mpk_address(WP_REST_Request $request)
+    {
+        $mpk   = trim((string) $request->get_param('mpk'));
+        $index = max(0, (int) $request->get_param('index'));
+
+        require_once SARGAPAY_PATH . 'paymentGateway/cardano/class-sargapay-cardano-address.php';
+        try {
+            $mainnet = Sargapay_Cardano_Address::derive_base_address($mpk, $index, false);
+            $testnet = Sargapay_Cardano_Address::derive_base_address($mpk, $index, true);
+            return new WP_REST_Response(
+                array(
+                    'ok'      => true,
+                    'mainnet' => $mainnet,
+                    'testnet' => $testnet,
+                ),
+                200
+            );
+        } catch (Exception $e) {
+            return new WP_REST_Response(
+                array(
+                    'ok'    => false,
+                    'error' => $e->getMessage(),
+                ),
+                400
+            );
+        }
     }
 
     /**

@@ -8,7 +8,11 @@ export const getNav = [
   },
   {
     to: "keys",
-    title: __("Keys", "sargapay"),
+    title: __("Provider & Keys", "sargapay"),
+  },
+  {
+    to: "appearance",
+    title: __("Appearance", "sargapay"),
   },
   {
     to: "advanced",

@@ -17,7 +17,7 @@ import SettingsContextProvider, {
 import { HashRouter, Route, Routes, Navigate } from "react-router-dom"
 
 /*Inbuilt Components*/
-import { General, Advanced, Keys, Orders } from "./pages"
+import { General, Advanced, Keys, Orders, Appearance } from "./pages"
 import { SettingsHeader, SettingsFooter } from "./organisms"
 import Ads from "./organisms/Ads"
 
@@ -36,6 +36,7 @@ const SettingRouters = () => {
           <Routes>
             <Route exact path="/general" element={<General />} />
             <Route exact path="/keys" element={<Keys />} />
+            <Route exact path="/appearance" element={<Appearance />} />
             <Route exact path="/advanced" element={<Advanced />} />
             <Route exact path="/orders" element={<Orders />} />
 
