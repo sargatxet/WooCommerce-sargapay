@@ -27,14 +27,14 @@ const PRESETS = {
     ui_text_color: "#f8fafc",
     ui_border_radius: "12",
   },
-  stripe: {
+  indigo: {
     ui_theme: "light",
     ui_accent_color: "#635bff",
     ui_bg_color: "#ffffff",
     ui_text_color: "#0a2540",
     ui_border_radius: "8",
   },
-  shopify: {
+  emerald: {
     ui_theme: "light",
     ui_accent_color: "#008060",
     ui_bg_color: "#ffffff",
@@ -94,11 +94,11 @@ const Appearance = () => {
             <Button variant="secondary" onClick={() => applyPreset("dark")}>
               {__("Midnight Dark", "sargapay")}
             </Button>
-            <Button variant="secondary" onClick={() => applyPreset("stripe")}>
-              {__("Indigo (Stripe)", "sargapay")}
+            <Button variant="secondary" onClick={() => applyPreset("indigo")}>
+              {__("Modern Indigo", "sargapay")}
             </Button>
-            <Button variant="secondary" onClick={() => applyPreset("shopify")}>
-              {__("Emerald (Shopify)", "sargapay")}
+            <Button variant="secondary" onClick={() => applyPreset("emerald")}>
+              {__("Forest Emerald", "sargapay")}
             </Button>
           </div>
         </div>
