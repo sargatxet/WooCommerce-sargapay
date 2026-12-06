@@ -10,7 +10,7 @@ Open-source, non-custodial Cardano (ADA) payment gateway for WooCommerce. Genera
 - **Self-Hosted & Blockfrost-Compatible Support**: Point to your own **Dolos**, **Yaci Store**, or **Blockfrost RYO** instance via Custom API Base URL (API key optional for self-hosted URLs). Includes an in-admin migration notice for stores still using hosted Blockfrost.
 - **100% Server-Side Pure-PHP Address Derivation**: Automatically derives CIP-1852 Shelley `BaseAddress` (`addr1...` / `addr_test1...`) on checkout and via background cron using PHP's built-in `bcmath` + `sodium`. Your `xpub` never leaves WordPress.
 - **Dynamic CIP-30 Browser Wallet Extensions (Zero WASM)**: Powered by `@stricahq/typhonjs` (78 KiB pure JS, zero `.wasm` files, no page freezes). Automatically detects installed extensions (**Lace**, **Eternl**, **Vespr**, **Typhon**, **Yoroi**, **Flint**, **Begin**, **Nami**, **NuFi**, etc.) and proxies protocol parameters/tx submission through nonce-protected WordPress REST endpoints so API keys never reach the browser.
-- **Modern Checkout UI & Appearance Customizer**: Customize Light/Dark/Auto themes, accent colors, card backgrounds, corner radius, QR/countdown visibility, and custom copy with a **live interactive preview** inside **Sargapay → Appearance**.
+- **Modern Checkout UI & Appearance Customizer**: Customize Light/Dark/Auto themes, accent colors, card backgrounds, corner radius, QR/countdown visibility, and custom copy with a **live interactive preview** inside **SargaPay → Appearance**.
 - **WooCommerce Blocks & HPOS Compatible**: Declares compatibility for WooCommerce Cart/Checkout Blocks and High-Performance Order Storage (`custom_order_tables`).
 
 ---
@@ -59,11 +59,11 @@ npm test
 ## Quick Setup Guide
 
 1. Install and activate **SargaPay** in WordPress (**Plugins → Add New**).
-2. Open **Sargapay → Provider & Keys**:
+2. Open **SargaPay → Provider & Keys**:
    - **Blockchain Provider**: Keep **Koios (Free & Decentralized)** selected — no API key needed! (Optionally add a Koios Bearer Token, or switch to **Blockfrost / Self-Hosted Compatible** with your Dolos / Yaci Store / Blockfrost RYO URL.)
    - **Account Master Public Key (`xpub`)**: Paste your Shelley account extended public key (`xpub...`, `acct_xvk...`, or 128-char hex from Yoroi, Eternl, Lace, AdaLite, or Daedalus) and click **Test Public Key** to verify the derived address matches your wallet.
-3. Open **Sargapay → Appearance** to customize the storefront payment card colors, preset theme, corner radius, and visibility toggles with live preview.
-4. Open **Sargapay → General** to enable the gateway, choose Mainnet or Preview Testnet, and set required confirmations.
+3. Open **SargaPay → Appearance** to customize the storefront payment card colors, preset theme, corner radius, and visibility toggles with live preview.
+4. Open **SargaPay → General** to enable the gateway, choose Mainnet or Preview Testnet, and set required confirmations.
 
 ---
 
