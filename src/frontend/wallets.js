@@ -358,10 +358,18 @@ function renderWalletButtons() {
 
 async function copyTextToClipboard(text, btn) {
   const config = getConfig()
+  let copied = false
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text)
-    } else {
+      copied = true
+    }
+  } catch (_clipErr) {
+    copied = false
+  }
+
+  if (!copied) {
+    try {
       const ta = document.createElement("textarea")
       ta.value = text
       ta.style.position = "fixed"
@@ -370,7 +378,13 @@ async function copyTextToClipboard(text, btn) {
       ta.select()
       document.execCommand("copy")
       document.body.removeChild(ta)
+      copied = true
+    } catch (_fallbackErr) {
+      copied = false
     }
+  }
+
+  if (copied) {
     const original = btn.dataset.originalLabel || btn.textContent
     btn.dataset.originalLabel = original
     btn.textContent = config.i18n.copied
@@ -379,8 +393,6 @@ async function copyTextToClipboard(text, btn) {
       btn.textContent = original
       btn.classList.remove("sp-copied")
     }, 1800)
-  } catch (_e) {
-    // Ignore clipboard permission errors silently
   }
 }
 
