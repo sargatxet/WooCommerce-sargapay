@@ -15,7 +15,7 @@
  * @wordpress-plugin
  * Plugin Name:       SargaPay
  * Plugin URI:        https://sargatxet.cloud/sargapay-cardano/
- * Description:       Accept Cardano (ADA) payments directly in your store with decentralized Koios verification, pure-PHP address derivation, and zero-WASM CIP-30 browser wallets.
+ * Description:       Accept Cardano (ADA) payments directly in your store with automatic order confirmation, QR codes, and one-click browser wallet checkout — no API keys or custody required.
  * Version:           3.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4

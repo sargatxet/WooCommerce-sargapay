@@ -9,30 +9,33 @@ Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Accept Cardano (ADA) payments directly in your store with free decentralized Koios verification, pure-PHP address derivation, and zero-WASM browser wallets.
+Accept Cardano (ADA) payments in your store with automatic confirmation, QR codes, and one-click wallet checkout — free, non-custodial, and no API key required.
 
 == Description ==
 
-SargaPay is a free, open-source, non-custodial Cardano (ADA) payment gateway for WooCommerce. Your customers pay directly from their Cardano wallets straight to your own wallet — no middleman, no custody, and no third-party transaction fees.
+SargaPay makes it easy to accept Cardano (ADA) payments directly in your WooCommerce store. Payments go straight from your customer's wallet to yours — no middleman, no extra transaction fees, and your private keys stay safely in your own wallet.
 
-Every order automatically receives a unique, freshly derived Shelley payment address on your server in pure PHP using your Account Master Public Key (`xpub` / `acct_xvk`). Your private keys never touch your server.
+Setup takes just a couple of minutes: paste your wallet's public key, choose Mainnet or Testnet, and you're ready to accept ADA with automatic exchange rates and hands-free order confirmation.
 
-= Key Features =
+= Why Store Owners Choose SargaPay =
 
-* **Free & Decentralized Default Provider (Koios):** Works out of the box with zero API keys required via the decentralized Koios network, with optional Bearer token and custom self-hosted node URL support.
-* **Blockfrost & Self-Hosted Compatible:** Also supports Blockfrost, Dolos, Yaci Store, and Blockfrost RYO via custom API base URLs.
-* **Automatic Pure-PHP Address Derivation:** Derives unique CIP-1852 Shelley Base Addresses server-side during checkout and background cron runs — no manual address uploads required.
-* **Zero-WASM CIP-30 Browser Wallets:** Dynamically discovers any installed Cardano browser wallet extension (Lace, Eternl, Vespr, Typhon, Yoroi, NuFi, Begin, Flint, and more) with a lightweight pure-JS transaction builder that never freezes your storefront.
-* **WooCommerce Blocks & HPOS Compatible:** Works seamlessly with modern WooCommerce Blocks Checkout, Classic Checkout, and High-Performance Order Storage (HPOS).
-* **Storefront Appearance Customizer:** Customize payment card colors, border radius, shadow, light/dark themes, and headings with a live interactive preview right in WordPress Admin.
-* **In-Memory QR Codes & Modern Emails:** Generates crisp QR codes completely in memory (no writable uploads folder needed) and embeds them cleanly in payment instruction emails.
-* **Live Payment Status Polling & Batched Verification:** Efficient batched Koios confirmation checks, partial payment tracking, Cardanoscan explorer links, and live confirmation status on the Order Received page.
+* **Works Free Out of the Box:** No paid subscriptions or API keys needed to get started — SargaPay verifies payments automatically using the free Koios network.
+* **Direct to Your Wallet (Non-Custodial):** You keep 100% control of your funds. SargaPay only uses your public key to create a fresh receive address for each order, so your private keys never touch your website.
+* **One-Click Wallet Checkout & Mobile QR Codes:** Customers can scan a QR code from any mobile wallet or pay in one click with popular Cardano browser wallets (Lace, Eternl, Vespr, Typhon, Yoroi, NuFi, and more).
+* **Automatic Live ADA Pricing:** Converts your store's currency (USD, EUR, and more) to ADA automatically at checkout, with an optional price-buffer markup.
+* **Hands-Free Order Confirmation:** Automatically tracks blockchain confirmations, updates order status when payment arrives, and sends clean payment instruction emails to your customers.
+* **Match Your Store's Brand:** Customize colors, light/dark themes, corner styles, and wording right from WordPress Admin with a live preview.
+* **Modern WooCommerce Ready:** Built for both WooCommerce Blocks Checkout and Classic Checkout, with full HPOS compatibility.
+
+= For Advanced Users & Node Operators =
+
+SargaPay also supports optional Koios Bearer tokens, custom self-hosted Koios URLs, and Blockfrost-compatible endpoints (including Dolos, Yaci Store, and Blockfrost RYO).
 
 == Requirements ==
 
 * WordPress 6.0 or higher
 * WooCommerce 7.0 or higher
-* PHP 7.4 or higher (with `bcmath` and `sodium` extensions enabled; `gd` recommended for PNG QR codes, with automatic SVG fallback)
+* PHP 7.4 or higher (`bcmath` and `sodium` extensions; `gd` recommended for PNG QR codes)
 
 == External services ==
 
