@@ -402,6 +402,7 @@
     width: 100%;
     min-height: 40px;
     padding: 8px 12px;
+    font-family: inherit;
     font-size: 13.5px;
     color: var(--sp-ink);
     background: var(--sp-surface);
