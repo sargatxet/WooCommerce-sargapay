@@ -266,23 +266,7 @@ class Sargapay
 		$plugin_public = new Sargapay_Public($this->get_plugin_name(), $this->get_version());
 
 		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_public_resources');
-
-		// Ajax visitors
 		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'load_gen_address');
-
-		include_once(ABSPATH . 'wp-includes/pluggable.php');
-		# Get APIKEY and Network for light wallets
-		if (is_user_logged_in()) {
-			require_once SARGAPAY_PATH . 'paymentGateway/cardano/functions/sargapay-save-address.php';
-			add_action('wp_ajax_sargapay_save_address',  'sargapay_save_address');
-			require_once SARGAPAY_PATH . 'paymentGateway/cardano/functions/sargapay-settings.php';
-			add_action('wp_ajax_sargapay_get_settings_vars',  'sargapay_get_settings_vars');
-		} else {
-			require_once SARGAPAY_PATH . 'paymentGateway/cardano/functions/sargapay-save-address.php';
-			add_action('wp_ajax_nopriv_sargapay_save_address',  'sargapay_save_address');
-			require_once SARGAPAY_PATH . 'paymentGateway/cardano/functions/sargapay-settings.php';
-			add_action('wp_ajax_nopriv_sargapay_get_settings_vars', 'sargapay_get_settings_vars');
-		}
 
 		// Woocommerce Mail QR and Payment Address
 		require_once SARGAPAY_PATH . 'paymentGateway/cardano/functions/sargapay-send-email.php';

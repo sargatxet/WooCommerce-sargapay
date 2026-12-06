@@ -344,16 +344,24 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
             return $result;
         }
 
-        // Get supported currencies coingeeko
-        $request = wp_remote_retrieve_body(wp_remote_get('https://api.coingecko.com/api/v3/simple/supported_vs_currencies'));
-        $supported_currencies = json_decode($request, true);
+        // Cache supported CoinGecko currencies for 24 hours
+        $supported_currencies = get_transient('sargapay_coingecko_currencies');
+        if (!is_array($supported_currencies)) {
+            $resp = wp_remote_get('https://api.coingecko.com/api/v3/simple/supported_vs_currencies', array('timeout' => 8));
+            if (!is_wp_error($resp)) {
+                $decoded = json_decode(wp_remote_retrieve_body($resp), true);
+                if (is_array($decoded)) {
+                    $supported_currencies = $decoded;
+                    set_transient('sargapay_coingecko_currencies', $supported_currencies, DAY_IN_SECONDS);
+                }
+            }
+        }
 
-        // check if the wc currency is supported if is not we remplace it with the plugin options currency
-        if (in_array(strtolower(get_woocommerce_currency()), $supported_currencies)) {
+        if (is_array($supported_currencies) && in_array(strtolower(get_woocommerce_currency()), $supported_currencies, true)) {
             $result->currency = get_woocommerce_currency();
             $result->symbol = get_woocommerce_currency_symbol();
         } else {
-            $result->currency = $this->currency;
+            $result->currency = $this->currency ?: 'USD';
             switch ($result->currency) {
                 case "ADA":
                     $result->symbol = "₳";
@@ -370,21 +378,54 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
         return $result;
     }
 
+    /**
+     * Fetch ADA price in the given currency with a 2-minute transient cache.
+     *
+     * @param string $currency
+     * @return float|null
+     */
+    private function get_ada_price($currency)
+    {
+        if (strtoupper($currency) === 'ADA') {
+            return 1.0;
+        }
+
+        $code      = strtolower($currency);
+        $cache_key = 'sargapay_ada_price_' . $code;
+        $cached    = get_transient($cache_key);
+        if ($cached !== false && is_numeric($cached) && (float) $cached > 0) {
+            return (float) $cached;
+        }
+
+        $resp = wp_remote_get(
+            'https://api.coingecko.com/api/v3/simple/price?ids=cardano&vs_currencies=' . rawurlencode($code),
+            array('timeout' => 8)
+        );
+        if (!is_wp_error($resp)) {
+            $data = json_decode(wp_remote_retrieve_body($resp), true);
+            if (isset($data['cardano'][$code]) && is_numeric($data['cardano'][$code]) && (float) $data['cardano'][$code] > 0) {
+                $price = (float) $data['cardano'][$code];
+                set_transient($cache_key, $price, 2 * MINUTE_IN_SECONDS);
+                return $price;
+            }
+        }
+
+        return null;
+    }
+
     public function payment_fields()
     {
         $currencyObj = $this->getCurrency();
         $currency = $currencyObj->currency;
         $symbol = $currencyObj->symbol;
-        if ($currency !== "ADA") {
-            $request = wp_remote_retrieve_body(wp_remote_get('https://api.coingecko.com/api/v3/simple/price?ids=cardano&vs_currencies=' . $currency));
-            $data = json_decode($request, true);
-        }
-        if ($currency === "ADA" || count($data['cardano']) == 1) {
+        $fiat = $this->get_ada_price($currency);
+
+        if ($fiat !== null && $fiat > 0) {
             if ($this->testmode) {
         ?>
-                <h3 style='text-align:center; background:red; color:white; font-weight:bold;'>
-                    <?php echo __("TEST MODE", 'sargapay'); ?>
-                </h3>
+                <div style='text-align:center; background:#fef2f2; color:#991b1b; border:1px solid #fecaca; border-radius:8px; padding:6px 12px; font-weight:600; font-size:0.85rem; margin-bottom:10px;'>
+                    <?php echo esc_html__("TESTNET MODE (Preview)", 'sargapay'); ?>
+                </div>
             <?php
             }
             $instrucciones = $this->description;
@@ -395,34 +436,41 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
             $cryptoMarkup = $cryptoMarkupPercent / 100.0;
             $cryptoPriceRatio = 1.0 + $cryptoMarkup;
 
-            $fiat = $currency === "ADA" ? 1 : $data['cardano'][array_key_first($data['cardano'])];
             global $wp;
             if (isset($wp->query_vars['order-pay'])) {
                 $order_id = $wp->query_vars['order-pay'];
                 $order = new WC_Order($order_id);
-                $fiat_total_order = $order->get_total();
+                $fiat_total_order = (float) $order->get_total();
             } else {
-                $fiat_total_order = WC()->cart->get_totals()["total"];
+                $fiat_total_order = (float) WC()->cart->get_totals()["total"];
             }
             $cryptoTotalPreMarkup = round($fiat_total_order / $fiat, 6, PHP_ROUND_HALF_UP);
             $total_ada = number_format((float)($cryptoTotalPreMarkup * $cryptoPriceRatio), 6, '.', '');
             ?>
             <p><?php echo esc_html($instrucciones); ?></p>
-            <div style='text-align:center;'>
+            <div style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin:8px 0;'>
                 <?php if ($currency !== "ADA") { ?>
-                    <p><?php echo __("Currency", 'sargapay') . " = " . esc_html($currency); ?></p>
-                    <p><?php echo __("ADA Price", 'sargapay') . " = " . esc_html($symbol) . " " . esc_html($fiat); ?></p>
+                    <p style='margin:4px 0; display:flex; justify-content:space-between;'>
+                        <span><?php echo esc_html__("Currency", 'sargapay'); ?></span>
+                        <strong><?php echo esc_html($currency); ?></strong>
+                    </p>
+                    <p style='margin:4px 0; display:flex; justify-content:space-between;'>
+                        <span><?php echo esc_html__("ADA Price", 'sargapay'); ?></span>
+                        <strong><?php echo esc_html($symbol) . " " . esc_html($fiat); ?></strong>
+                    </p>
                 <?php } ?>
-                <p><?php echo __("ADA Total", 'sargapay') . " = " . esc_html($total_ada) . "*"; ?></p>
+                <p style='margin:4px 0; display:flex; justify-content:space-between; font-size:1.05em;'>
+                    <span><?php echo esc_html__("ADA Total", 'sargapay'); ?></span>
+                    <strong><?php echo esc_html($total_ada); ?> ₳*</strong>
+                </p>
             </div>
-            <p style='text-align: center; font-size:1rem'>
-                <?php echo "* " . __("ADA exchange rate is calculated at the time the order is made", 'sargapay') ?>
+            <p style='text-align: center; font-size:0.85rem; color:#64748b; margin-top:6px;'>
+                <?php echo "* " . esc_html__("ADA exchange rate is locked when your order is placed.", 'sargapay'); ?>
             </p>
         <?php
         } else {
         ?>
-
-            <br><?php echo __("Contact the admin to provide you with a payment address.", 'sargapay'); ?>
+            <p><?php echo esc_html__("Unable to fetch the current ADA exchange rate. Please try again in a moment.", 'sargapay'); ?></p>
 <?php
         }
     }
@@ -436,89 +484,217 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
         return true;
     }
 
-    public function process_payment($order_id)
+    /**
+     * Atomically claim an unused address from the DB pool, or derive one on-demand in pure PHP.
+     *
+     * @param WC_Order $order
+     * @param string   $total_ada
+     * @param float    $fiat
+     * @param string   $currency
+     * @return bool
+     */
+    private function claim_or_derive_address($order, $total_ada, $fiat, $currency)
     {
-        global $woocommerce;
-        $order = new WC_Order($order_id);
-        // Mark as on-hold (we're awaiting the confirmations)
-        $order->update_status('on-hold', __('Awaiting valid payment', 'woocommerce'));
+        global $wpdb;
+        $table      = $wpdb->prefix . 'wc_sargapay_address';
+        $mpk        = $this->mpk;
+        $is_testnet = (bool) $this->testmode;
+        $testnet    = $is_testnet ? 1 : 0;
+        $order_id   = $order->get_id();
+        $created    = $order->get_date_created();
+        $assigned   = $created ? $created->getTimestamp() : time();
 
-        // GENERATE PAYMENT ADDRESS
-        $total_ada = 0;
-        $currencyObj = $this->getCurrency();
-        $currency = $currencyObj->currency;
-        if ($currency !== "ADA") {
-            $request = wp_remote_retrieve_body(wp_remote_get('https://api.coingecko.com/api/v3/simple/price?ids=cardano&vs_currencies=' . $currency));
-            $data = json_decode($request, true);
-        }
-        if ($currency === "ADA" || count($data) == 1) {
-
-            $cryptoMarkupPercent = $this->markup;
-
-            if (!is_numeric($cryptoMarkupPercent)) {
-                $cryptoMarkupPercent = 0.0;
-            }
-
-            $cryptoMarkup = $cryptoMarkupPercent / 100.0;
-            $cryptoPriceRatio = 1.0 + $cryptoMarkup;
-            $fiat = $currency === "ADA" ? 1 : $data['cardano'][array_key_first($data['cardano'])];
-            $fiat_total_order = WC()->cart->get_totals()["total"];
-            $cryptoTotalPreMarkup = round($fiat_total_order / $fiat, 6, PHP_ROUND_HALF_UP);
-            $total_ada = number_format((float)($cryptoTotalPreMarkup * $cryptoPriceRatio), 6, '.', '');
-
-            // Get xpub from settings                
-            $mpk = $this->mpk;
-            // 0=TESTNET 1=MAINNET
-            $network = $this->testmode == 1 ? 1 : 0;
-            // GET IT AND UPDATE IT
-            global $wpdb;
-            $table = $wpdb->prefix . 'wc_sargapay_address';
-
-            $get_key =  $wpdb->get_results(
+        // 1. Try up to 3 times to atomically claim an existing 'unused' address from the pool.
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $candidate = $wpdb->get_row(
                 $wpdb->prepare(
-                    "SELECT id, pay_address FROM {$wpdb->prefix}wc_sargapay_address WHERE testnet=%d AND status_order =%s AND mpk=%s ORDER BY id ASC LIMIT 1",
-                    $network,
+                    "SELECT id FROM {$table} WHERE testnet = %d AND status_order = %s AND mpk = %s ORDER BY id ASC LIMIT 1",
+                    $testnet,
                     'unused',
                     $mpk
                 )
             );
 
-            if ($wpdb->last_error === "" && isset($get_key[0]->pay_address)) {
-                $id = $get_key[0]->id;
-                // Update data                 
-                $dataDB =
-                    array(
-                        'status_order' => 'on-hold',
-                        'last_checked' => 0,
-                        'assigned_at' => $order->get_date_created()->getTimestamp(),
-                        'order_id' => $order_id,
-                        'order_amount' => $total_ada,
-                        'ada_price' => floatval($fiat),
-                        'currency' => $currency
-                    );
-                //CHECK THIS ONE         
-                $format = array('%s', '%d', '%d', '%d', '%f', '%f', '%s');
-                $wpdb->update($table, $dataDB, array('id' => $id), $format);
-                //LOG ERROR UPDATE
-                if ($wpdb->last_error === "") {
-                    // Remove cart
-                    $woocommerce->cart->empty_cart();
-                    return array(
-                        'result' => 'success',
-                        'redirect' => $this->get_return_url($order)
-                    );
-                } else {
-                    sargapay_plugin_log("ERROR UPDATE ADDRESS STATUS::" . $wpdb->last_error);
-                }
+            if (!$candidate) {
+                break;
+            }
+
+            $updated = $wpdb->query(
+                $wpdb->prepare(
+                    "UPDATE {$table}
+                     SET status_order = 'on-hold', last_checked = 0, assigned_at = %d, order_id = %d, order_amount = %f, ada_price = %f, currency = %s
+                     WHERE id = %d AND status_order = 'unused'",
+                    $assigned,
+                    $order_id,
+                    (float) $total_ada,
+                    (float) $fiat,
+                    $currency,
+                    (int) $candidate->id
+                )
+            );
+
+            if ($updated === 1) {
+                return true;
             }
         }
-        $order->update_status('failed', __('Payment error:', 'woocommerce') . $this->get_option('error_message'));
-        wc_add_notice($payment_status['message'], 'error');
-        // Remove cart
-        WC()->cart->empty_cart();
+
+        // 2. Pool is empty — derive the next address on-demand using pure PHP (Sargapay_Cardano_Address).
+        require_once __DIR__ . '/class-sargapay-cardano-address.php';
+        if (empty($mpk) || !Sargapay_Cardano_Address::is_supported()) {
+            return false;
+        }
+
+        $max_index = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT MAX(address_index) FROM {$table} WHERE testnet = %d AND mpk = %s",
+                $testnet,
+                $mpk
+            )
+        );
+        $next_index = ($max_index === null) ? 0 : ((int) $max_index + 1);
+
+        try {
+            $pay_address = Sargapay_Cardano_Address::derive_base_address($mpk, $next_index, $is_testnet);
+        } catch (Exception $e) {
+            sargapay_plugin_log('Pure-PHP address derivation failed: ' . $e->getMessage(), 'error');
+            return false;
+        }
+
+        $inserted = $wpdb->insert(
+            $table,
+            array(
+                'mpk'           => $mpk,
+                'address_index' => $next_index,
+                'pay_address'   => $pay_address,
+                'status_order'  => 'on-hold',
+                'last_checked'  => 0,
+                'assigned_at'   => $assigned,
+                'order_id'      => $order_id,
+                'order_amount'  => (float) $total_ada,
+                'ada_price'     => (float) $fiat,
+                'currency'      => $currency,
+                'testnet'       => $testnet,
+            ),
+            array('%s', '%d', '%s', '%s', '%d', '%d', '%d', '%f', '%f', '%s', '%d')
+        );
+
+        if ($inserted === false) {
+            sargapay_plugin_log('ERROR INSERT DERIVED ADDRESS::' . $wpdb->last_error, 'error');
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Refill the unused address pool in PHP up to $target addresses (called by cron).
+     *
+     * @param int $target
+     * @return int Number of new addresses generated.
+     */
+    public function refill_address_pool($target = 20)
+    {
+        require_once __DIR__ . '/class-sargapay-cardano-address.php';
+        if (empty($this->mpk) || !Sargapay_Cardano_Address::is_supported()) {
+            return 0;
+        }
+
+        global $wpdb;
+        $table      = $wpdb->prefix . 'wc_sargapay_address';
+        $is_testnet = (bool) $this->testmode;
+        $testnet    = $is_testnet ? 1 : 0;
+
+        $unused_count = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM {$table} WHERE testnet = %d AND status_order = 'unused' AND mpk = %s",
+                $testnet,
+                $this->mpk
+            )
+        );
+
+        $needed = max(0, (int) $target - $unused_count);
+        if ($needed === 0) {
+            return 0;
+        }
+
+        $max_index = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT MAX(address_index) FROM {$table} WHERE testnet = %d AND mpk = %s",
+                $testnet,
+                $this->mpk
+            )
+        );
+        $next_index = ($max_index === null) ? 0 : ((int) $max_index + 1);
+        $generated  = 0;
+
+        for ($i = 0; $i < $needed; $i++) {
+            try {
+                $addr = Sargapay_Cardano_Address::derive_base_address($this->mpk, $next_index, $is_testnet);
+            } catch (Exception $e) {
+                sargapay_plugin_log('Pool refill derivation failed: ' . $e->getMessage(), 'error');
+                break;
+            }
+
+            $ok = $wpdb->insert(
+                $table,
+                array(
+                    'mpk'           => $this->mpk,
+                    'address_index' => $next_index,
+                    'pay_address'   => $addr,
+                    'status_order'  => 'unused',
+                    'last_checked'  => 0,
+                    'assigned_at'   => 0,
+                    'order_id'      => 0,
+                    'order_amount'  => 0.00,
+                    'ada_price'     => 0.00,
+                    'currency'      => '',
+                    'testnet'       => $testnet,
+                ),
+                array('%s', '%d', '%s', '%s', '%d', '%d', '%d', '%f', '%f', '%s', '%d')
+            );
+            if ($ok !== false) {
+                $generated++;
+            }
+            $next_index++;
+        }
+
+        return $generated;
+    }
+
+    public function process_payment($order_id)
+    {
+        global $woocommerce;
+        $order = wc_get_order($order_id);
+        $order->update_status('on-hold', __('Awaiting valid Cardano payment', 'sargapay'));
+
+        $currencyObj = $this->getCurrency();
+        $currency    = $currencyObj->currency;
+        $fiat        = $this->get_ada_price($currency);
+
+        if ($fiat !== null && $fiat > 0) {
+            $cryptoMarkupPercent = is_numeric($this->markup) ? (float) $this->markup : 0.0;
+            $cryptoPriceRatio    = 1.0 + ($cryptoMarkupPercent / 100.0);
+            $fiat_total_order    = (float) $order->get_total();
+            $cryptoTotalPreMarkup = round($fiat_total_order / $fiat, 6, PHP_ROUND_HALF_UP);
+            $total_ada           = number_format((float) ($cryptoTotalPreMarkup * $cryptoPriceRatio), 6, '.', '');
+
+            if ($this->claim_or_derive_address($order, $total_ada, $fiat, $currency)) {
+                if ($woocommerce && $woocommerce->cart) {
+                    $woocommerce->cart->empty_cart();
+                }
+                return array(
+                    'result'   => 'success',
+                    'redirect' => $this->get_return_url($order),
+                );
+            }
+        }
+
+        $error_msg = __('Unable to generate a Cardano payment address. Please contact the store administrator.', 'sargapay');
+        $order->update_status('failed', __('Payment error: ', 'sargapay') . $error_msg);
+        wc_add_notice($error_msg, 'error');
         return array(
             'result'   => 'failure',
-            'redirect' => wc_get_checkout_url()
+            'redirect' => wc_get_checkout_url(),
         );
     }
 

@@ -23,27 +23,7 @@ if (!defined('WPINC')) {
     die;
 }
 
-// API to get WC Payment Gateway settings to frondend
-
-function sargapay_get_settings_vars()
-{
-    $action = isset($_POST['action']) ? sanitize_text_field($_POST['action']) : false;
-    if ($action) {
-        if (wp_doing_ajax() && $action === "sargapay_get_settings_vars") {
-
-            // 0=TESTNET 1=MAINNET
-            $testmode = WC()->payment_gateways->payment_gateways()['sargapay_cardano']->testmode == 1 ? 1 : 0;
-
-            $network = $testmode == 1 ? $network = 0 : $network = 1;
-
-            $APIKEY  = $network === 1 ? WC()->payment_gateways->payment_gateways()['sargapay_cardano']->blockfrost_key :
-                WC()->payment_gateways->payment_gateways()['sargapay_cardano']->blockfrost_test_key;
-
-            wp_send_json(array('apikey' => $APIKEY, 'network' => $network));
-        }
-    }
-    wp_die();
-}
+// Note: API keys are intentionally kept server-side and proxied via Sargapay_REST_Tx.
 
 //Function to add settings link
 function sargapay_settings_link($links)

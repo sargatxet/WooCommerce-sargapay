@@ -109,12 +109,19 @@ function sargapay_cron_hook($schedules)
     return $schedules;
 }
 
-// Hook for transactions check, that'll fire every 10 minutes
+// Hook for transactions check & automatic PHP address pool refill, fires every 10 minutes
 function sargapay_check_confirmations_cardano()
 {
     require_once SARGAPAY_PATH . 'paymentGateway/cardano/class-sargapay-confirm-payment.php';
     $check_confirm = new Sargapay_ConfirmPayment();
     $check_confirm->sargapay_check_all_pendding_orders();
+
+    if (function_exists('WC') && WC()->payment_gateways) {
+        $gateways = WC()->payment_gateways->payment_gateways();
+        if (!empty($gateways['sargapay_cardano']) && method_exists($gateways['sargapay_cardano'], 'refill_address_pool')) {
+            $gateways['sargapay_cardano']->refill_address_pool(20);
+        }
+    }
 }
 
 /**

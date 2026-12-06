@@ -26,7 +26,8 @@ function sargapay_ajax_gen_address() {
             url: wp_ajax_sargapay_save_address.ajax_url,
             data: {
                 action: "sargapay_save_address",
-                action_type: "get_xpub"
+                action_type: "get_xpub",
+                nonce: wp_ajax_sargapay_save_address.nonce,
             },
             error: function(response) {
                 console.log(response)
@@ -79,6 +80,7 @@ function sargapay_add_index(xpub, lastIndex, testnet) {
                     action: "sargapay_save_address",
                     addresses: address,
                     action_type: "save_address",
+                    nonce: wp_ajax_sargapay_save_address.nonce,
                 },
             })
         } catch (error) {

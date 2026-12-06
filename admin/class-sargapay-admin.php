@@ -164,7 +164,8 @@ class Sargapay_Admin
         );        
         wp_localize_script($this->plugin_name, 'wpSargapayPluginBuild', $localize);
         wp_localize_script('jquery', 'wp_ajax_sargapay_save_address', array(
-            'ajax_url' => admin_url('admin-ajax.php')
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce'    => wp_create_nonce('sargapay_admin_nonce'),
         ));
     }
 
@@ -738,9 +739,24 @@ class Sargapay_Admin
         $gateway->update_option('time_wait', $time_wait);
     }
 
-    // Load JS to Gen Cardano Address
+    // Load JS fallback to generate Cardano addresses ONLY on Sargapay admin page when pure-PHP derivation is unavailable
     public function load_gen_addressjs()
     {
+        $screen = get_current_screen();
+        if (!$screen || !isset($screen->base)) {
+            return;
+        }
+        $admin_scripts_bases = array('toplevel_page_' . $this->plugin_name);
+        if (!in_array($screen->base, $admin_scripts_bases, true) && !str_contains($screen->base, 'woocommerce_page_wc-settings')) {
+            return;
+        }
+
+        require_once SARGAPAY_PATH . 'paymentGateway/cardano/class-sargapay-cardano-address.php';
+        if (Sargapay_Cardano_Address::is_supported()) {
+            // Pure-PHP derivation handles address generation server-side; avoid loading heavy asm.js.
+            return;
+        }
+
         wp_print_script_tag(
             array(
                 'id' => 'cardano_lib_bg',
@@ -762,7 +778,7 @@ class Sargapay_Admin
         wp_print_script_tag(
             array(
                 'id' => 'cardano_serialization_lib',
-                'src' => esc_url(SARGAPAY_URL . 'paymentGateway/cardano/assets/js/cardano-serialization-lib-asmjs/cardano_serialization_lib.js',),
+                'src' => esc_url(SARGAPAY_URL . 'paymentGateway/cardano/assets/js/cardano-serialization-lib-asmjs/cardano_serialization_lib.js'),
                 'defer' => true,
                 'type' => 'module'
             )
@@ -787,7 +803,8 @@ class Sargapay_Admin
         );
 
         wp_localize_script('jquery', 'wp_ajax_sargapay_save_address', array(
-            'ajax_url' => admin_url('admin-ajax.php')
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce'    => wp_create_nonce('sargapay_admin_nonce'),
         ));
     }
 }
