@@ -123,16 +123,15 @@ function sargapay_build_payment_email_html(array $args)
     ob_start();
     ?>
     <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;margin:16px 0 24px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;">
-        <div style="margin-bottom:16px;">
-            <span style="display:inline-block;background:#eff6ff;color:<?php echo esc_attr($accent); ?>;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;">
-                &#8371; <?php echo esc_html__('Cardano ADA', 'sargapay'); ?>
-            </span>
-            <?php if ($testnet) : ?>
-                <span style="display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;margin-left:6px;text-transform:uppercase;">
-                    <?php echo esc_html__('Testnet (Preview)', 'sargapay'); ?>
-                </span>
-            <?php endif; ?>
-        </div>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px 0;">
+            <tr>
+                <td style="background:#eff6ff;color:<?php echo esc_attr($accent); ?>;font-size:12px;font-weight:600;line-height:1.2;padding:5px 12px;border-radius:999px;white-space:nowrap;">&#8371; <?php echo esc_html__('Cardano ADA', 'sargapay'); ?></td>
+                <?php if ($testnet) : ?>
+                    <td style="width:8px;font-size:0;line-height:0;">&nbsp;</td>
+                    <td style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:11px;font-weight:700;line-height:1.2;padding:4px 10px;border-radius:999px;text-transform:uppercase;white-space:nowrap;"><?php echo esc_html__('Testnet (Preview)', 'sargapay'); ?></td>
+                <?php endif; ?>
+            </tr>
+        </table>
 
         <h2 style="margin:0 0 6px 0;font-size:18px;font-weight:700;color:#0f172a;line-height:1.3;">
             <?php
