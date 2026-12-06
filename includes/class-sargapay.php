@@ -238,6 +238,7 @@ class Sargapay
 		$plugin_admin = new Sargapay_Admin($this->get_plugin_name(), $this->get_version());
 
 		$this->loader->add_action('admin_menu', $plugin_admin, 'add_admin_menu');
+		$this->loader->add_action('admin_notices', $plugin_admin, 'show_blockfrost_migration_notice');
 		$this->loader->add_action('wp_register_script', $plugin_admin, 'register_admin_resources');
 		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'enqueue_resources');
 		$this->loader->add_action('init', $plugin_admin, 'register_admin_resources');

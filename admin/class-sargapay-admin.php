@@ -218,20 +218,71 @@ class Sargapay_Admin
         );
     }
 
+    /**
+     * Show an admin notice when hosted Blockfrost is active without a custom self-hosted URL.
+     */
+    public function show_blockfrost_migration_notice()
+    {
+        if (!current_user_can('manage_woocommerce')) {
+            return;
+        }
+        $gateways = WC()->payment_gateways->payment_gateways();
+        if (empty($gateways['sargapay_cardano'])) {
+            return;
+        }
+        $gateway = $gateways['sargapay_cardano'];
+        if ($gateway->provider !== 'blockfrost') {
+            return;
+        }
+        $custom_url = $gateway->testmode ? $gateway->custom_test_api_url : $gateway->custom_api_url;
+        if (!empty($custom_url)) {
+            return;
+        }
+
+        $settings_url = esc_url(admin_url('admin.php?page=sargapay#/keys'));
+        echo '<div class="notice notice-warning is-dismissible"><p>';
+        echo '<strong>' . esc_html__('SargaPay: Blockfrost Migration Recommended', 'sargapay') . '</strong> — ';
+        echo esc_html__('Hosted Blockfrost services are winding down. Switch to Koios (free, decentralized, no API key required) or configure a self-hosted Blockfrost-compatible URL (Dolos, Yaci Store, or Blockfrost RYO).', 'sargapay') . ' ';
+        echo '<a href="' . $settings_url . '">' . esc_html__('Update Provider Settings →', 'sargapay') . '</a>';
+        echo '</p></div>';
+    }
+
     public function get_admin_settings()
     {
         # Get Settings from Payment Gateway
-        $settings = WC()->payment_gateways->payment_gateways()['sargapay_cardano']->settings;
+        $gateway  = WC()->payment_gateways->payment_gateways()['sargapay_cardano'];
+        $settings = is_array($gateway->settings) ? $gateway->settings : array();
+
+        // Merge defaults for new provider and appearance settings
+        $defaults = array(
+            'provider'            => $gateway->provider,
+            'koios_token'         => $gateway->koios_token,
+            'koios_test_token'    => $gateway->koios_test_token,
+            'custom_api_url'      => $gateway->custom_api_url,
+            'custom_test_api_url' => $gateway->custom_test_api_url,
+            'ui_theme'            => $gateway->ui_theme,
+            'ui_accent_color'     => $gateway->ui_accent_color,
+            'ui_bg_color'         => $gateway->ui_bg_color,
+            'ui_text_color'       => $gateway->ui_text_color,
+            'ui_border_radius'    => $gateway->ui_border_radius,
+            'ui_show_qr'          => $gateway->ui_show_qr ? 'yes' : 'no',
+            'ui_show_countdown'   => $gateway->ui_show_countdown ? 'yes' : 'no',
+            'ui_custom_heading'   => $gateway->ui_custom_heading,
+            'ui_custom_subtitle'  => $gateway->ui_custom_subtitle,
+        );
+        $settings = array_merge($defaults, $settings);
+        $settings['provider'] = $gateway->provider;
 
         $orders = [];
 
-        # Get orders made with sargapay pro
-        $orders_ids = wc_get_orders(array('numberposts' => -1, "payment_method" => 'sargapay_cardano'));
+        # Get recent orders made with sargapay
+        $orders_ids = wc_get_orders(array('limit' => 200, 'orderby' => 'date', 'order' => 'DESC', 'payment_method' => 'sargapay_cardano'));
         foreach ($orders_ids as $order) {
 
             $order_id = $order->get_id();
             $order_status = $order->get_status();
-            $order_date = $order->get_date_created()->date('d-m-Y');
+            $created = $order->get_date_created();
+            $order_date = $created ? $created->date('d-m-Y') : '';
             $sargapay_order_details = $this->get_sargapay_order_details($order_id);
             $order_total_ada = $sargapay_order_details->total;
             $order_payment_addr = $sargapay_order_details->payment_addr;
@@ -317,51 +368,68 @@ class Sargapay_Admin
 
     public function validate_admin_settings(WP_REST_Request $request, WC_Payment_Gateway $gateway)
     {
+        $testmode_param       = $request->get_param('testmode');
+        $is_sargapay_testmode = ($testmode_param === true || $testmode_param === 'yes' || $testmode_param === 1 || $testmode_param === '1');
+        $provider             = $request->get_param('provider');
+        $provider             = ($provider === 'blockfrost') ? 'blockfrost' : 'koios';
 
-        $is_sargapay_testmode = $request->get_param('testmode') ? true : false;
-
-        # Check mpk 
+        # Check mpk
         if (empty($request->get_param('mpk'))) {
             return __("Error: master public key can't be empty", 'sargapay');
-        } else if (!preg_match("/^[A-Za-z0-9_]+$/", $request->get_param('mpk'))) {
+        } elseif (!preg_match("/^[A-Za-z0-9_]+$/", $request->get_param('mpk'))) {
             return __("Error: master public key has invalid characters", 'sargapay');
         }
 
-        if ($is_sargapay_testmode) {
+        $custom_url = $is_sargapay_testmode
+            ? trim((string) $request->get_param('custom_test_api_url'))
+            : trim((string) $request->get_param('custom_api_url'));
 
-            #check apikey for testnet
-            $blockfrost_test_key = $request->get_param('blockfrost_test_key');
+        if ($custom_url !== '' && !filter_var($custom_url, FILTER_VALIDATE_URL)) {
+            return __('Error: custom API base URL is invalid', 'sargapay');
+        }
 
-            if (empty($blockfrost_test_key)) {
-                return __('Error: blockforst testnet api key can\'t be empty', 'sargapay');
-            } else {
-                $api_call = $gateway->check_API_KEY(1, $blockfrost_test_key);
-                if ($api_call === 1) return __('Error: blockforst testnet api call failed', 'sargapay');
+        if ($provider === 'koios') {
+            $koios_token = $is_sargapay_testmode
+                ? trim((string) $request->get_param('koios_test_token'))
+                : trim((string) $request->get_param('koios_token'));
+            $api_call = $gateway->check_API_KEY($is_sargapay_testmode ? 1 : 0, $koios_token, 'koios', $custom_url);
+            if ($api_call === 1) {
+                return __('Error: Koios API connection failed. Check your custom URL or optional token.', 'sargapay');
             }
         } else {
-
-            #check apikey for mainnet
-            $blockfrost_key = $request->get_param('blockfrost_key');
-            if (empty($blockfrost_key)) {
-                return __('Error: blockforst mainnet api key can\'t be empty', 'sargapay');
+            if ($is_sargapay_testmode) {
+                $blockfrost_test_key = trim((string) $request->get_param('blockfrost_test_key'));
+                if (empty($blockfrost_test_key) && empty($custom_url)) {
+                    return __('Error: Blockfrost Preview API key or a Custom API URL is required', 'sargapay');
+                }
+                $api_call = $gateway->check_API_KEY(1, $blockfrost_test_key, 'blockfrost', $custom_url);
+                if ($api_call === 1) {
+                    return __('Error: Blockfrost Preview API call failed', 'sargapay');
+                }
             } else {
-                $api_call = $gateway->check_API_KEY(0, $blockfrost_key);
-                if ($api_call === 1) return __('Error: blockforst mainnet api call failed', 'sargapay');
+                $blockfrost_key = trim((string) $request->get_param('blockfrost_key'));
+                if (empty($blockfrost_key) && empty($custom_url)) {
+                    return __('Error: Blockfrost Mainnet API key or a Custom API URL is required', 'sargapay');
+                }
+                $api_call = $gateway->check_API_KEY(0, $blockfrost_key, 'blockfrost', $custom_url);
+                if ($api_call === 1) {
+                    return __('Error: Blockfrost Mainnet API call failed', 'sargapay');
+                }
             }
         }
 
         if (empty($request->get_param('confirmations'))) {
             return __('Error: confirmations can\'t be empty', 'sargapay');
-        } else if (!is_numeric($request->get_param('confirmations'))) {
+        } elseif (!is_numeric($request->get_param('confirmations'))) {
             return __('Error: confirmations is not a number', 'sargapay');
-        } else if ($request->get_param('confirmations') < 1) {
+        } elseif ($request->get_param('confirmations') < 1) {
             return __('Error: confirmations should be 1 or more', 'sargapay');
         }
 
         $currency = $request->get_param('currency');
         if (empty($currency)) {
             return __('Error: currency can\'t be empty', 'sargapay');
-        } else if (!($currency === 'USD' || $currency === 'EUR' || $currency === 'ADA')) {
+        } elseif (!($currency === 'USD' || $currency === 'EUR' || $currency === 'ADA')) {
             return __('Error: currency is not supported select USD, EUR or ADA', 'sargapay');
         }
 
@@ -373,7 +441,7 @@ class Sargapay_Admin
         $time_wait = $request->get_param('time_wait');
         if (empty($time_wait)) {
             return __('Error: time to wait can\'t be empty', 'sargapay');
-        } else if (!is_numeric($time_wait)) {
+        } elseif (!is_numeric($time_wait)) {
             return __('Error: time to wait is not a number', 'sargapay');
         }
 
@@ -394,7 +462,7 @@ class Sargapay_Admin
 
         if ($validated === 0) {
 
-            # Settings > General 
+            # Settings > General
             $this->update_is_sargapay_enabled($request, $payment_gateway);
             $this->update_is_testmode_enabled($request, $payment_gateway);
             $this->update_is_light_wallets_enabled($request, $payment_gateway);
@@ -403,8 +471,9 @@ class Sargapay_Admin
             $this->update_confirmations($request, $payment_gateway);
             $this->update_currency($request, $payment_gateway);
 
-            # Settings > Keys
+            # Settings > Keys & Provider
             $this->update_mpk($request, $payment_gateway);
+            $this->update_provider_settings($request, $payment_gateway);
             $this->update_blockfrost_key($request, $payment_gateway);
             $this->update_blockfrost_test_key($request, $payment_gateway);
 
@@ -412,10 +481,81 @@ class Sargapay_Admin
             $this->update_markup($request, $payment_gateway);
             $this->update_time_wait($request, $payment_gateway);
 
+            # Settings > Appearance
+            $this->update_appearance_settings($request, $payment_gateway);
+
             return new WP_REST_Response($this->get_admin_settings(), 200);
         } else {
 
             return new WP_REST_Response(array_merge($this->get_admin_settings(), ["error_msg" => $validated]), 200);
+        }
+    }
+
+    private function update_provider_settings(WP_REST_Request $request, WC_Payment_Gateway $gateway)
+    {
+        $provider = $request->get_param('provider');
+        $provider = ($provider === 'blockfrost') ? 'blockfrost' : 'koios';
+        $gateway->update_option('provider', $provider);
+
+        $koios_token = sanitize_text_field((string) $request->get_param('koios_token'));
+        $gateway->update_option('koios_token', $koios_token);
+
+        $koios_test_token = sanitize_text_field((string) $request->get_param('koios_test_token'));
+        $gateway->update_option('koios_test_token', $koios_test_token);
+
+        $custom_api_url = esc_url_raw(trim((string) $request->get_param('custom_api_url')));
+        $gateway->update_option('custom_api_url', $custom_api_url);
+
+        $custom_test_api_url = esc_url_raw(trim((string) $request->get_param('custom_test_api_url')));
+        $gateway->update_option('custom_test_api_url', $custom_test_api_url);
+    }
+
+    private function update_appearance_settings(WP_REST_Request $request, WC_Payment_Gateway $gateway)
+    {
+        $theme = $request->get_param('ui_theme');
+        if (in_array($theme, array('light', 'dark', 'auto'), true)) {
+            $gateway->update_option('ui_theme', $theme);
+        }
+
+        $accent = sanitize_hex_color((string) $request->get_param('ui_accent_color'));
+        if ($accent) {
+            $gateway->update_option('ui_accent_color', $accent);
+        }
+
+        $bg = sanitize_hex_color((string) $request->get_param('ui_bg_color'));
+        if ($bg) {
+            $gateway->update_option('ui_bg_color', $bg);
+        }
+
+        $text = sanitize_hex_color((string) $request->get_param('ui_text_color'));
+        if ($text) {
+            $gateway->update_option('ui_text_color', $text);
+        }
+
+        $radius = $request->get_param('ui_border_radius');
+        if (is_numeric($radius)) {
+            $clamped = max(0, min(28, (int) $radius));
+            $gateway->update_option('ui_border_radius', (string) $clamped);
+        }
+
+        $show_qr = $request->get_param('ui_show_qr');
+        if ($show_qr !== null) {
+            $gateway->update_option('ui_show_qr', ($show_qr === true || $show_qr === 'yes' || $show_qr === 1) ? 'yes' : 'no');
+        }
+
+        $show_countdown = $request->get_param('ui_show_countdown');
+        if ($show_countdown !== null) {
+            $gateway->update_option('ui_show_countdown', ($show_countdown === true || $show_countdown === 'yes' || $show_countdown === 1) ? 'yes' : 'no');
+        }
+
+        $heading = $request->get_param('ui_custom_heading');
+        if ($heading !== null) {
+            $gateway->update_option('ui_custom_heading', sanitize_text_field((string) $heading));
+        }
+
+        $subtitle = $request->get_param('ui_custom_subtitle');
+        if ($subtitle !== null) {
+            $gateway->update_option('ui_custom_subtitle', sanitize_text_field((string) $subtitle));
         }
     }
 

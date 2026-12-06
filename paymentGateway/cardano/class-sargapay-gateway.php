@@ -25,6 +25,9 @@ if (!defined('WPINC')) {
     die;
 }
 
+require_once __DIR__ . '/providers/class-sargapay-provider-koios.php';
+require_once __DIR__ . '/providers/class-sargapay-provider-blockfrost.php';
+
 class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
 {
     /**
@@ -38,6 +41,11 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
     public $method_title;
     public $method_description;
     public $supports;
+    public $provider;
+    public $koios_token;
+    public $koios_test_token;
+    public $custom_api_url;
+    public $custom_test_api_url;
     public $blockfrost_key;
     public $blockfrost_test_key;
     public $mpk;
@@ -47,6 +55,19 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
     public $time_wait;
     public $testmode;
     public $lightWallets;
+
+    /**
+     * Frontend Appearance settings.
+     */
+    public $ui_theme;
+    public $ui_accent_color;
+    public $ui_bg_color;
+    public $ui_text_color;
+    public $ui_border_radius;
+    public $ui_show_qr;
+    public $ui_show_countdown;
+    public $ui_custom_heading;
+    public $ui_custom_subtitle;
 
 
     /**
@@ -75,12 +96,63 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
         $this->currency = $this->get_option('currency');
         $this->blockfrost_key = $this->get_option('blockfrost_key');
         $this->blockfrost_test_key = $this->get_option('blockfrost_test_key');
-        $this->confirmations = $this->get_option('confirmations');
-        $this->markup = $this->get_option('markup');
-        $this->time_wait = $this->get_option('time_wait');
+        $this->koios_token = $this->get_option('koios_token', '');
+        $this->koios_test_token = $this->get_option('koios_test_token', '');
+        $this->custom_api_url = $this->get_option('custom_api_url', '');
+        $this->custom_test_api_url = $this->get_option('custom_test_api_url', '');
+
+        // Default to Koios (free, no token required). Preserve 'blockfrost' only for existing installs with a saved key.
+        $saved_provider = $this->get_option('provider', '');
+        if ($saved_provider === 'koios' || $saved_provider === 'blockfrost') {
+            $this->provider = $saved_provider;
+        } elseif (!empty($this->blockfrost_key) || !empty($this->blockfrost_test_key)) {
+            $this->provider = 'blockfrost';
+        } else {
+            $this->provider = 'koios';
+        }
+
+        $this->confirmations = $this->get_option('confirmations', '10');
+        $this->markup = $this->get_option('markup', '5');
+        $this->time_wait = $this->get_option('time_wait', '24');
+
+        // Frontend appearance defaults
+        $this->ui_theme           = $this->get_option('ui_theme', 'light');
+        $this->ui_accent_color    = $this->get_option('ui_accent_color', '#0052ff');
+        $this->ui_bg_color        = $this->get_option('ui_bg_color', '#ffffff');
+        $this->ui_text_color      = $this->get_option('ui_text_color', '#0f172a');
+        $this->ui_border_radius   = $this->get_option('ui_border_radius', '12');
+        $this->ui_show_qr         = 'no' !== $this->get_option('ui_show_qr', 'yes');
+        $this->ui_show_countdown  = 'no' !== $this->get_option('ui_show_countdown', 'yes');
+        $this->ui_custom_heading  = $this->get_option('ui_custom_heading', __('Complete your Cardano payment', 'sargapay'));
+        $this->ui_custom_subtitle = $this->get_option('ui_custom_subtitle', __('Send the exact ADA amount below or pay instantly with your browser wallet.', 'sargapay'));
 
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
         add_action('wp_enqueue_scripts', array($this, 'payment_scripts'));
+    }
+
+    /**
+     * Returns the configured blockchain provider instance.
+     * Falls back to Koios (no token required) if Blockfrost is selected without credentials/custom URL.
+     *
+     * @param bool|null $is_testnet Override testnet mode (null uses gateway setting).
+     * @return Sargapay_Blockchain_Provider
+     */
+    public function get_provider($is_testnet = null)
+    {
+        $testnet = ($is_testnet === null) ? (bool) $this->testmode : (bool) $is_testnet;
+        $custom_url = $testnet ? $this->custom_test_api_url : $this->custom_api_url;
+
+        if ($this->provider === 'blockfrost') {
+            $bf_key = $testnet ? $this->blockfrost_test_key : $this->blockfrost_key;
+            if (!empty($bf_key) || !empty($custom_url)) {
+                return new Sargapay_Provider_Blockfrost($testnet, $bf_key, $custom_url);
+            }
+            // Fallback to free Koios without token if Blockfrost credentials are missing.
+            return new Sargapay_Provider_Koios($testnet, '', '');
+        }
+
+        $koios_token = $testnet ? $this->koios_test_token : $this->koios_token;
+        return new Sargapay_Provider_Koios($testnet, $koios_token, $custom_url);
     }
 
     /**
@@ -241,40 +313,22 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
         return $errors === 0;
     }
 
-    public function check_API_KEY($testmode, $apikey)
+    public function check_API_KEY($testmode, $apikey = '', $provider = 'blockfrost', $custom_url = '')
     {
-        if ($testmode == 1) {
-            $url = "https://cardano-preview.blockfrost.io/api/v0/";
-            $network = "TESTNET";
+        $is_testnet = ($testmode == 1 || $testmode === true || $testmode === 'yes');
+        if ($provider === 'koios') {
+            $client = new Sargapay_Provider_Koios($is_testnet, $apikey, $custom_url);
         } else {
-            $url = "https://cardano-mainnet.blockfrost.io/api/v0/";
-            $network = "MAINNET";
+            $client = new Sargapay_Provider_Blockfrost($is_testnet, $apikey, $custom_url);
         }
 
-        $headers = array('project_id' => $apikey, 'Content-Type' => 'application/json',);
-
-        $args = array(
-            'body'        => array(),
-            'timeout'     => '5',
-            'redirection' => '5',
-            'httpversion' => '1.0',
-            'blocking'    => true,
-            'headers'     => $headers,
-            'cookies'     => array(),
-        );
-
-        $response  = wp_remote_get($url, $args);
-        $body      = wp_remote_retrieve_body($response);
-        $body_json = json_decode($body);
-
-        if (!isset($body_json->version)) {
-            // API CALL CONECTION FAILED
-            WC_Admin_Settings::add_error(__('Error: Connection Failed', 'sargapay'));
-            return 1;
-        }
-        if (isset($body_json->status_code)) {
-            // ERROR API CALL
-            WC_Admin_Settings::add_error($network . " API KEY Code: " . $body_json->status_code . " Error: " . $body_json->error . " Message: " . $body_json->message);
+        $health = $client->health_check();
+        if (empty($health['ok'])) {
+            if (class_exists('WC_Admin_Settings')) {
+                WC_Admin_Settings::add_error(
+                    __('Error: Provider connection failed — ', 'sargapay') . esc_html($health['error'])
+                );
+            }
             return 1;
         }
         return 0;

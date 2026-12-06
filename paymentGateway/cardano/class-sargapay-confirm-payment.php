@@ -29,201 +29,110 @@ class Sargapay_ConfirmPayment
         global $wpdb;
         $table = $wpdb->prefix . 'wc_sargapay_address';
         $orders = $wpdb->get_results(
-            $wpdb->prepare(
-                "SELECT id, pay_address, order_id, order_amount, testnet FROM {$wpdb->prefix}wc_sargapay_address WHERE status_order = 'on-hold' OR status_order = 'validation'",
-            )
+            "SELECT id, pay_address, order_id, order_amount, testnet FROM {$wpdb->prefix}wc_sargapay_address WHERE status_order = 'on-hold' OR status_order = 'validation'"
         );
-        if ($wpdb->last_error === "" && count($orders) !== 0) {
-            for ($i = 0; $i < count($orders); $i++) {
-                $network = $orders[$i]->testnet == 1 ? 0 : 1;
-                $order = wc_get_order($orders[$i]->order_id);
-                // TIME SINCE ORDER WAS CREATED
-                // Get order date created
+        if ($wpdb->last_error === "" && !empty($orders)) {
+            $gateways = WC()->payment_gateways->payment_gateways();
+            $gateway  = isset($gateways['sargapay_cardano']) ? $gateways['sargapay_cardano'] : null;
+            if (!$gateway) {
+                return;
+            }
+
+            $time_wait_settings = isset($gateway->time_wait) ? $gateway->time_wait : 24;
+            $time_wait          = max(1, intval($time_wait_settings)) * 60 * 60;
+            $required_confs     = max(1, intval($gateway->confirmations));
+
+            foreach ($orders as $row) {
+                $is_testnet = ((int) $row->testnet === 1);
+                $order      = wc_get_order($row->order_id);
+                if (!$order) {
+                    continue;
+                }
+
                 $date_created_dt = $order->get_date_created();
-                // Get the timezone
-                $timezone = $date_created_dt->getTimezone();
-                // Get the timestamp in seconds
+                if (!$date_created_dt) {
+                    continue;
+                }
+                $timezone        = $date_created_dt->getTimezone();
                 $date_created_ts = $date_created_dt->getTimestamp();
-                // Get current WC_DateTime object instance
-                $now_dt = new WC_DateTime();
-                // Set the same time zone
+                $now_dt          = new WC_DateTime();
                 $now_dt->setTimezone($timezone);
-                // Get the current timestamp in seconds
-                $now_ts = $now_dt->getTimestamp();
-                // hours from settings in seconds            
-                $time_wait_settings = isset(WC()->payment_gateways->payment_gateways()['sargapay_cardano']->time_wait) ?
-                    WC()->payment_gateways->payment_gateways()['sargapay_cardano']->time_wait : 24;
-                $time_wait =  intval($time_wait_settings) * 60 * 60;
-                // Get the difference (in seconds)
+                $now_ts          = $now_dt->getTimestamp();
                 $diff_in_seconds = $now_ts - $date_created_ts;
+
                 $confirmation_obj = $this->get_confirmations(
-                    $orders[$i]->pay_address,
-                    $orders[$i]->order_amount,
-                    $network,
+                    $row->pay_address,
+                    (float) $row->order_amount,
+                    $is_testnet ? 0 : 1,
                     $date_created_ts
                 );
-                $where = ['id' => $orders[$i]->id];
-                // if error = 0 and confirmations greater than 0 update confirmations 
+
+                $where = array('id' => $row->id);
                 if ($confirmation_obj->error === 0) {
-                    //update confirmation  
                     if ($confirmation_obj->confirmations > 0) {
-                        if ($confirmation_obj->confirmations > WC()->payment_gateways->payment_gateways()['sargapay_cardano']->confirmations) {
-                            $data = ['status_order' => 'paid', 'last_checked' => $now_ts];
-                            $order->update_status('completed');
+                        if ($confirmation_obj->confirmations >= $required_confs) {
+                            $data = array('status_order' => 'paid', 'last_checked' => $now_ts);
+                            $order->update_status('completed', __('Cardano payment confirmed.', 'sargapay'));
                         } else {
-                            $data = ['status_order' => 'validation', 'last_checked' => $now_ts];
+                            $data = array('status_order' => 'validation', 'last_checked' => $now_ts);
                         }
                         $wpdb->update($table, $data, $where);
                     } else {
                         if ($diff_in_seconds > $time_wait) {
-                            $order->update_status('cancelled');
-                            $data = ['status_order' => 'cancelled', 'last_checked' => $now_ts];
+                            $order->update_status('cancelled', __('Cardano payment window expired.', 'sargapay'));
+                            $data = array('status_order' => 'cancelled', 'last_checked' => $now_ts);
                         } else {
-                            $data = ['last_checked' => $now_ts];
+                            $data = array('last_checked' => $now_ts);
                         }
                         $wpdb->update($table, $data, $where);
                     }
-                } else if ($confirmation_obj->error == 404) {
+                } elseif ((int) $confirmation_obj->error === 404) {
                     if ($diff_in_seconds > $time_wait) {
-                        $order->update_status('cancelled');
-                        $data = ['status_order' => 'cancelled', 'last_checked' => $now_ts];
+                        $order->update_status('cancelled', __('Cardano payment window expired.', 'sargapay'));
+                        $data = array('status_order' => 'cancelled', 'last_checked' => $now_ts);
                     } else {
-                        $data = ['last_checked' => $now_ts];
+                        $data = array('last_checked' => $now_ts);
                     }
                     $wpdb->update($table, $data, $where);
                 } else {
-                    //LOG ERROR
+                    sargapay_plugin_log(
+                        sprintf('Payment validation error for order #%d: %s', $row->order_id, $confirmation_obj->error_msg ?? $confirmation_obj->error),
+                        'warning'
+                    );
                     if ($diff_in_seconds > $time_wait) {
-                        $order->update_status('cancelled');
-                        $data = ['status_order' => 'cancelled', 'last_checked' => $now_ts];
+                        $order->update_status('cancelled', __('Cardano payment window expired.', 'sargapay'));
+                        $data = array('status_order' => 'cancelled', 'last_checked' => $now_ts);
                     } else {
-                        $data = ['last_checked' => $now_ts];
+                        $data = array('last_checked' => $now_ts);
                     }
                     $wpdb->update($table, $data, $where);
                 }
             }
-        } else if ($wpdb->last_error !== '') {
-            sargapay_plugin_log("SARGAPAY::Error Payment Validation:: " . $wpdb->last_error);
+        } elseif ($wpdb->last_error !== '') {
+            sargapay_plugin_log("SARGAPAY::Error Payment Validation:: " . $wpdb->last_error, 'error');
         }
     }
 
+    /**
+     * @param string $payment_address
+     * @param float  $payment_amount
+     * @param int    $network         1 = Mainnet, 0 = Preview Testnet.
+     * @param int    $order_was_made  Order creation unix timestamp.
+     * @return stdClass
+     */
     function get_confirmations($payment_address, $payment_amount, $network, $order_was_made)
     {
-        $confirmations = 0;
-        $transaction_amount = 0;
-        $has_ada = false;
-        // GET ALL TRANSACTIONS OF THE ADDRESS
-        if ($network == 1) {
-            $url_network = 'https://cardano-mainnet.blockfrost.io/api/v0/';
-            $api_key = WC()->payment_gateways->payment_gateways()['sargapay_cardano']->blockfrost_key;
-            $stake_key = substr($payment_address, 53, -6);
+        $is_testnet = ((int) $network === 0);
+        $gateways   = WC()->payment_gateways->payment_gateways();
+        $gateway    = isset($gateways['sargapay_cardano']) ? $gateways['sargapay_cardano'] : null;
+
+        if ($gateway && method_exists($gateway, 'get_provider')) {
+            $provider = $gateway->get_provider($is_testnet);
         } else {
-            $url_network = "https://cardano-preview.blockfrost.io/api/v0/";
-            $api_key = WC()->payment_gateways->payment_gateways()['sargapay_cardano']->blockfrost_test_key;
-            $stake_key = substr($payment_address, 58, -6);
+            require_once __DIR__ . '/providers/class-sargapay-provider-koios.php';
+            $provider = new Sargapay_Provider_Koios($is_testnet, '', '');
         }
-        $result = new stdClass;
-        // First Api call to see if address is in cardano blockchain
-        $url = $url_network . 'addresses/' . $payment_address;
-        $response_data = $this->sargapay_api_call($url, $api_key);
-        // Check if the api key
-        if (isset($response_data->status_code)) {
-            // 404 Error means there is not register on blockchain
-            $result->error = $response_data->status_code;
-            $result->error_msg = $response_data->message;
-            return $result;
-        } else {
-            // get the amount of lovelance in address       
-            foreach ($response_data->amount as $key) {
-                // puede quedar en 0 por que se gasto el dinero pero existe el registro del deposito
-                if ($key->unit === "lovelace" && $key->quantity >= 0) {
-                    $has_ada = true;
-                }
-            }
-            if ($has_ada) {
-                // Get all Transactions  
-                $url = $url_network . 'addresses/' . $payment_address . '/transactions?order=desc';
-                $response_data = $this->sargapay_api_call($url, $api_key);
-                // Api Return tx_hash - Hash de la transacción                               
-                // loop for every transaction to get tx hash
-                // Iterar cada transacción para obtener el hash 
-                foreach ($response_data as $key) {
-                    // Get Block for each transactions 
-                    // Obtenemos el bloque de cada transacción
-                    $url = $url_network . 'txs/' . $key->tx_hash;
-                    $response_data = $this->sargapay_api_call($url, $api_key);
-                    // get the time each block was created
-                    // obtener el tiempo de creación de los bloques
-                    $url = $url_network . 'blocks/' . $response_data->block;
-                    $response_data = $this->sargapay_api_call($url, $api_key);
-                    $confirmations = $response_data->confirmations;
-                    // Check if the transaction was made after the order
-                    // Revisa si la transacción fue hecha despues de la orden                
-                    if ($order_was_made <= $response_data->time) {
-                        $url = $url_network . 'txs/' . $key->tx_hash . "/utxos";
-                        $response_data = $this->sargapay_api_call($url, $api_key);
-                        $internal_deposit = false;
-                        // Loop for each input to find if the imput came from the same wallet
-                        foreach ($response_data->inputs as $key) {
-                            if (
-                                $key->address === $payment_address ||
-                                $stake_key === substr($key->address, 53, -6) ||
-                                $stake_key === substr($key->address, 58, -6)
-                            ) {
-                                $internal_deposit = true;
-                                break;
-                            }
-                        }
-                        if (!$internal_deposit) {
-                            // Loop for each output to find deposits to the payment address
-                            // iterar cada salida para encontrar los depositos a la dirección de pago 
-                            foreach ($response_data->outputs as $key) {
-                                if ($key->address === $payment_address) {
-                                    foreach ($key->amount as $asset) {
-                                        if ($asset->unit === "lovelace") {
-                                            $transaction_amount += round(intval($asset->quantity) / 1000000, 6);
-                                        }
-                                    }
-                                    // check if current amount is the same or more than the order amount
-                                    // Revisar si el monto de las transacciones superan el de la orden                        
-                                    if ($transaction_amount >= $payment_amount) {
-                                        //return Confirmations 
-                                        $result->error = 0;
-                                        $result->confirmations = $confirmations;
-                                        return $result;
-                                    }
-                                }
-                            }
-                        } else {
-                            break;
-                        }
-                    }
-                }
-            }
-            $result->error = 0;
-            $result->confirmations = 0;
-            return $result;
-        }
-    }
 
-    function sargapay_api_call($url, $api_key)
-    {
-        $headers = array('project_id' => $api_key, 'Content-Type' => 'application/json',);
-
-        $args = array(
-            'body'        => array(),
-            'timeout'     => '5',
-            'redirection' => '5',
-            'httpversion' => '1.0',
-            'blocking'    => true,
-            'headers'     => $headers,
-            'cookies'     => array(),
-        );
-
-        $response  = wp_remote_get($url, $args);
-        $body      = wp_remote_retrieve_body($response);
-        $body_json = json_decode($body);
-
-        return $body_json;
+        return $provider->get_confirmations($payment_address, (float) $payment_amount, (int) $order_was_made);
     }
 }
