@@ -83,7 +83,11 @@ function sargapay_thank_you_text($thank_you_title, $order)
         <p class="loader-p"><?php echo esc_html__('Building Transaction...', 'sargapay'); ?></p>
     </div>
 
-    <div class="<?php echo esc_attr($theme_attrs['class']); ?>" style="<?php echo esc_attr($theme_attrs['style']); ?>">
+    <div class="<?php echo esc_attr($theme_attrs['class']); ?>"
+         style="<?php echo esc_attr($theme_attrs['style']); ?>"
+         data-order-id="<?php echo esc_attr($order_id); ?>"
+         data-order-key="<?php echo esc_attr($order->get_order_key()); ?>"
+         data-status-url="<?php echo esc_url(rest_url('sargapay/v1/order-status/' . $order_id)); ?>">
         <div class="sp-card-top">
             <span class="sp-network-badge">₳ <?php echo esc_html__('Cardano ADA', 'sargapay'); ?></span>
             <?php if ($is_testnet) : ?>
@@ -128,9 +132,9 @@ function sargapay_thank_you_text($thank_you_title, $order)
             <div class="sp-wallets-section">
                 <h4 class="sp-wallets-heading"><?php echo esc_html__('Pay Instantly with Browser Wallet', 'sargapay'); ?></h4>
                 <div class="hot_wallets_container"></div>
-                <div id="sargapay-tx-status" class="sp-status-banner" role="status" aria-live="polite"></div>
             </div>
         <?php endif; ?>
+        <div id="sargapay-tx-status" class="sp-status-banner" role="status" aria-live="polite"></div>
 
         <?php if ($gateway->ui_show_countdown) : ?>
             <div class="sp-card-footer">

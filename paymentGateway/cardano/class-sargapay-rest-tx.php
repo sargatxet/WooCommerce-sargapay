@@ -42,6 +42,16 @@ class Sargapay_REST_Tx
                 'permission_callback' => array($this, 'verify_public_nonce'),
             )
         );
+
+        register_rest_route(
+            $namespace,
+            '/order-status/(?P<order_id>\d+)',
+            array(
+                'methods'             => WP_REST_Server::READABLE,
+                'callback'            => array($this, 'get_order_status'),
+                'permission_callback' => '__return_true',
+            )
+        );
     }
 
     /**
@@ -130,6 +140,57 @@ class Sargapay_REST_Tx
 
         return new WP_REST_Response(
             array('tx_hash' => $res['tx_hash']),
+            200
+        );
+    }
+
+    /**
+     * GET /sargapay/v1/order-status/{order_id}?key=wc_order_...
+     * Read-only payment status endpoint for live polling on the Thank You page.
+     */
+    public function get_order_status(WP_REST_Request $request)
+    {
+        $order_id  = absint($request['order_id']);
+        $order_key = sanitize_text_field((string) $request->get_param('key'));
+
+        if (!$order_id || $order_key === '') {
+            return new WP_REST_Response(array('error' => 'Missing order credentials'), 400);
+        }
+
+        $order = wc_get_order($order_id);
+        if (!$order || !hash_equals((string) $order->get_order_key(), $order_key)) {
+            return new WP_REST_Response(array('error' => 'Order not found'), 404);
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'wc_sargapay_address';
+        $row   = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT status_order, order_amount, testnet FROM {$table} WHERE order_id = %d LIMIT 1",
+                $order_id
+            )
+        );
+
+        $gateways       = WC()->payment_gateways->payment_gateways();
+        $gateway        = isset($gateways['sargapay_cardano']) ? $gateways['sargapay_cardano'] : null;
+        $required_confs = $gateway ? max(1, (int) $gateway->confirmations) : 10;
+
+        $confirmations     = (int) $order->get_meta('sargapay_confirmations', true);
+        $received_lovelace = (int) $order->get_meta('sargapay_received_lovelace', true);
+        $tx_hash           = (string) $order->get_meta('sargapay_tx_hash', true);
+
+        return new WP_REST_Response(
+            array(
+                'order_id'               => $order_id,
+                'wc_status'              => $order->get_status(),
+                'payment_status'         => $row ? (string) $row->status_order : $order->get_status(),
+                'confirmations'          => $confirmations,
+                'required_confirmations' => $required_confs,
+                'received_ada'           => $received_lovelace > 0 ? round($received_lovelace / 1000000, 6) : 0,
+                'expected_ada'           => $row ? (float) $row->order_amount : 0,
+                'tx_hash'                => $tx_hash,
+                'is_testnet'             => $row ? ((int) $row->testnet === 1) : false,
+            ),
             200
         );
     }

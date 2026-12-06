@@ -414,11 +414,63 @@ function initCopyButtons() {
   }
 }
 
+function initOrderStatusPolling() {
+  const card = document.querySelector(".sargapay-payment-card[data-order-id][data-order-key]")
+  if (!card) return
+
+  const orderId = card.getAttribute("data-order-id")
+  const orderKey = card.getAttribute("data-order-key")
+  const restUrl = card.getAttribute("data-status-url")
+  if (!orderId || !orderKey || !restUrl) return
+
+  let timer = null
+  const poll = async () => {
+    try {
+      const url = `${restUrl}${restUrl.includes("?") ? "&" : "?"}key=${encodeURIComponent(orderKey)}`
+      const res = await fetch(url, { credentials: "same-origin" })
+      if (!res.ok) return
+      const data = await res.json()
+
+      if (data.payment_status === "paid" || data.wc_status === "processing" || data.wc_status === "completed") {
+        const explorerBase = data.is_testnet
+          ? "https://preview.cardanoscan.io/transaction/"
+          : "https://cardanoscan.io/transaction/"
+        const safeHash = String(data.tx_hash || "").replace(/[^a-fA-F0-9]/g, "")
+        const txLink = safeHash
+          ? `<div class="sp-tx-hash-row"><code>${safeHash}</code> <a href="${explorerBase}${safeHash}" target="_blank" rel="noopener noreferrer">View on Explorer →</a></div>`
+          : ""
+        showStatus("success", `<div><strong>Payment confirmed! Thank you for your order.</strong>${txLink}</div>`)
+        if (timer) clearInterval(timer)
+      } else if (data.payment_status === "validation" && data.confirmations > 0) {
+        showStatus(
+          "info",
+          `Payment detected on-chain (${data.confirmations}/${data.required_confirmations} confirmations)...`
+        )
+      } else if (data.received_ada > 0 && data.expected_ada > 0 && data.received_ada < data.expected_ada) {
+        const remaining = Math.max(0, data.expected_ada - data.received_ada).toFixed(6)
+        showStatus(
+          "info",
+          `Partial payment received (${data.received_ada} / ${data.expected_ada} ADA). Please send the remaining ${remaining} ADA.`
+        )
+      } else if (data.payment_status === "cancelled" || data.wc_status === "cancelled") {
+        showStatus("error", "This order payment window has expired.")
+        if (timer) clearInterval(timer)
+      }
+    } catch (_e) {
+      // Ignore transient network errors and retry on next interval
+    }
+  }
+
+  poll()
+  timer = setInterval(poll, 20000)
+}
+
 function init() {
   initCopyButtons()
   renderWalletButtons()
   // Some CIP-30 wallet extensions inject window.cardano slightly after DOMContentLoaded
   setTimeout(renderWalletButtons, 600)
+  initOrderStatusPolling()
 }
 
 if (document.readyState !== "loading") {
