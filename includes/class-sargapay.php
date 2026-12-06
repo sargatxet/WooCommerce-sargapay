@@ -164,11 +164,17 @@ class Sargapay
 	function sarga_cart_checkout_blocks_compatibility() {
 
 		if( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
+			$plugin_file = SARGAPAY_PATH . 'sargapay.php';
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
-					'cart_checkout_blocks',
-					__FILE__,
-					true // true (compatible, default) or false (not compatible)
-				);
+				'cart_checkout_blocks',
+				$plugin_file,
+				true
+			);
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+				'custom_order_tables',
+				$plugin_file,
+				true
+			);
 		}
 			
 	}

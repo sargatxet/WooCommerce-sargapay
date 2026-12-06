@@ -50,12 +50,12 @@ final class WC_Gateway_Sargapay_Blocks_Support extends AbstractPaymentMethodType
 	 */
 	public function get_payment_method_script_handles() {	
 		$script_path       = 'assets/js/frontend/blocks.js';
-		$script_asset_path = SARGAPAY_URL . 'assets/js/frontend/blocks.asset.php';
+		$script_asset_path = SARGAPAY_PATH . 'assets/js/frontend/blocks.asset.php';
 		$script_asset      = file_exists( $script_asset_path )
 			? require( $script_asset_path )
 			: array(
 				'dependencies' => array(),
-				'version'      => '1.2.0'
+				'version'      => SARGAPAY_VERSION,
 			);
 		$script_url        = SARGAPAY_URL . $script_path;
 
@@ -84,7 +84,7 @@ final class WC_Gateway_Sargapay_Blocks_Support extends AbstractPaymentMethodType
 		return [
 			'title'       => $this->get_setting( 'title' ),
 			'description' => $this->get_setting( 'description' ),
-			'icon'         => SARGAPAY_URL . 'PaymentGateway/cardano/assets/img/ada_logo.png',
+			'icon'        => SARGAPAY_URL . 'paymentGateway/cardano/assets/img/ada_logo.png',
 			'supports'    => array_filter( $this->gateway->supports, [ $this->gateway, 'supports' ] )
 		];
 	}

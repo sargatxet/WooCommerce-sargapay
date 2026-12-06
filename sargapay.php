@@ -156,21 +156,22 @@ function run_sargapay()
 }
 run_sargapay();
 
-function sargapay_plugin_log($entry, $mode = 'a', $file = 'sargapay')
+function sargapay_plugin_log($entry, $level = 'info', $source = 'sargapay')
 {
-    // Get WordPress uploads directory.
-    $upload_dir = wp_upload_dir();
-    $upload_dir = $upload_dir['basedir'];
-    // If the entry is array, json_encode.
-    if (is_array($entry)) {
-        $entry = sanitize_text_field(json_encode($entry));
+    if (is_array($entry) || is_object($entry)) {
+        $message = wp_json_encode($entry);
     } else {
-        $entry = sanitize_text_field($entry);
+        $message = (string) $entry;
     }
-    // Write the log file.
-    $file  = $upload_dir . '/' . $file . '.log';
-    $file  = fopen($file, $mode);
-    $bytes = fwrite($file, current_time('mysql') . "::" . $entry . "\n");
-    fclose($file);
-    return $bytes;
+
+    if (function_exists('wc_get_logger')) {
+        $logger = wc_get_logger();
+        $valid_levels = array('emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'info', 'debug');
+        $log_level = in_array($level, $valid_levels, true) ? $level : 'info';
+        $logger->log($log_level, $message, array('source' => $source));
+        return strlen($message);
+    }
+
+    error_log('[SargaPay] ' . $message);
+    return strlen($message);
 }
