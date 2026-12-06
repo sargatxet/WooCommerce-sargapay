@@ -74,5 +74,24 @@ if (!defined('WPINC')) {
         <div x-show="tab === 'appearance'"><?php require __DIR__ . '/tab-appearance.php'; ?></div>
         <div x-show="tab === 'advanced'"><?php require __DIR__ . '/tab-advanced.php'; ?></div>
         <div x-show="tab === 'orders'"><?php require __DIR__ . '/tab-orders.php'; ?></div>
+
+        <aside class="sp-pool-banner" aria-label="<?php echo esc_attr__('Sargatxet Cardano Staking Pool', 'sargapay'); ?>">
+            <div class="sp-pool-banner-media">
+                <img src="<?php echo esc_url(SARGAPAY_URL . 'admin/assets/img/banner.png'); ?>" alt="<?php echo esc_attr__('Sargatxet Cardano Stake Pool', 'sargapay'); ?>" />
+            </div>
+            <div class="sp-pool-banner-body">
+                <span class="sp-pill sp-pill-accent"><?php echo esc_html__('Cardano Stake Pool [SARGA]', 'sargapay'); ?></span>
+                <h3 class="sp-pool-banner-title"><?php echo esc_html__('Support open-source SargaPay — Delegate to Sargatxet Pool', 'sargapay'); ?></h3>
+                <p class="sp-pool-banner-desc"><?php echo esc_html__('SargaPay is free and open source. Stake your ADA with Sargatxet Pool to earn Cardano rewards while supporting ongoing plugin development.', 'sargapay'); ?></p>
+            </div>
+            <div class="sp-pool-banner-actions">
+                <a class="sp-btn sp-btn-primary" href="https://sargatxet.cloud/" target="_blank" rel="noopener noreferrer">
+                    <?php echo esc_html__('Visit Website', 'sargapay'); ?>
+                </a>
+                <a class="sp-btn sp-btn-secondary" href="https://discord.gg/X6Ruku9q42" target="_blank" rel="noopener noreferrer">
+                    <?php echo esc_html__('Join Discord', 'sargapay'); ?>
+                </a>
+            </div>
+        </aside>
     </div>
 </div>

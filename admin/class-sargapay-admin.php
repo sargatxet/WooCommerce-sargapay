@@ -340,23 +340,35 @@ class Sargapay_Admin
     private function get_sargapay_order_details($order_id)
     {
         global $wpdb;
-        $resp = new stdClass;
-        $resp->total = "Error";
-        $resp->payment_addr = "Error";
-        $resp->currency = "Error";
-        $resp->ada_price = "Error";
-        $query_result =
-            $wpdb->get_results(
-                $wpdb->prepare(
-                    "SELECT order_amount, pay_address, ada_price, currency FROM {$wpdb->prefix}wc_sargapay_address WHERE order_id=%d",
-                    $order_id
-                )
-            );
-        if ($wpdb->last_error === "" && count($query_result) > 0) {
+        $resp = new stdClass();
+        $resp->total = '—';
+        $resp->payment_addr = __('Not assigned', 'sargapay');
+        $resp->currency = '';
+        $resp->ada_price = '—';
+
+        $query_result = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT order_amount, pay_address, ada_price, currency FROM {$wpdb->prefix}wc_sargapay_address WHERE order_id=%d",
+                $order_id
+            )
+        );
+        if ($wpdb->last_error === '' && count($query_result) > 0) {
             $resp->total = $query_result[0]->order_amount;
             $resp->payment_addr = $query_result[0]->pay_address;
             $resp->ada_price = $query_result[0]->ada_price;
             $resp->currency = $query_result[0]->currency;
+        } else {
+            $order = function_exists('wc_get_order') ? wc_get_order($order_id) : null;
+            if ($order) {
+                $meta_ada  = $order->get_meta('sargapay_ada_amount', true);
+                $meta_addr = $order->get_meta('sargapay_payment_address', true);
+                if ($meta_ada !== '') {
+                    $resp->total = $meta_ada;
+                }
+                if ($meta_addr !== '') {
+                    $resp->payment_addr = $meta_addr;
+                }
+            }
         }
 
         return $resp;
