@@ -62,19 +62,6 @@ if (!defined('WPINC')) {
             </button>
         </nav>
 
-        <template x-if="toast">
-            <div class="sp-toast" :class="toast.type === 'success' ? 'sp-toast-success' : 'sp-toast-error'" role="status">
-                <span x-text="toast.message"></span>
-                <button type="button" class="sp-toast-close" @click="toast = null" aria-label="<?php echo esc_attr__('Dismiss', 'sargapay'); ?>">&times;</button>
-            </div>
-        </template>
-
-        <div x-show="tab === 'general'"><?php require __DIR__ . '/tab-general.php'; ?></div>
-        <div x-show="tab === 'keys'"><?php require __DIR__ . '/tab-keys.php'; ?></div>
-        <div x-show="tab === 'appearance'"><?php require __DIR__ . '/tab-appearance.php'; ?></div>
-        <div x-show="tab === 'advanced'"><?php require __DIR__ . '/tab-advanced.php'; ?></div>
-        <div x-show="tab === 'orders'"><?php require __DIR__ . '/tab-orders.php'; ?></div>
-
         <aside class="sp-pool-banner" aria-label="<?php echo esc_attr__('Sargatxet Cardano Staking Pool', 'sargapay'); ?>">
             <div class="sp-pool-banner-media">
                 <img src="<?php echo esc_url(SARGAPAY_URL . 'admin/assets/img/banner.png'); ?>" alt="<?php echo esc_attr__('Sargatxet Cardano Stake Pool', 'sargapay'); ?>" />
@@ -93,5 +80,18 @@ if (!defined('WPINC')) {
                 </a>
             </div>
         </aside>
+
+        <template x-if="toast">
+            <div class="sp-toast" :class="toast.type === 'success' ? 'sp-toast-success' : 'sp-toast-error'" role="status">
+                <span x-text="toast.message"></span>
+                <button type="button" class="sp-toast-close" @click="toast = null" aria-label="<?php echo esc_attr__('Dismiss', 'sargapay'); ?>">&times;</button>
+            </div>
+        </template>
+
+        <div x-show="tab === 'general'"><?php require __DIR__ . '/tab-general.php'; ?></div>
+        <div x-show="tab === 'keys'"><?php require __DIR__ . '/tab-keys.php'; ?></div>
+        <div x-show="tab === 'appearance'"><?php require __DIR__ . '/tab-appearance.php'; ?></div>
+        <div x-show="tab === 'advanced'"><?php require __DIR__ . '/tab-advanced.php'; ?></div>
+        <div x-show="tab === 'orders'"><?php require __DIR__ . '/tab-orders.php'; ?></div>
     </div>
 </div>

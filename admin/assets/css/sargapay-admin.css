@@ -839,8 +839,8 @@
 
 /* Sargatxet Staking Pool Banner */
 .sp-pool-banner {
-    margin-top: var(--sp-6);
-    padding: var(--sp-5) var(--sp-6);
+    margin: 0 0 var(--sp-5) 0;
+    padding: var(--sp-4) var(--sp-5);
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
     border: 1px solid var(--sp-border);
     border-radius: var(--sp-radius-lg);
@@ -852,8 +852,8 @@
 
 .sp-pool-banner-media {
     flex-shrink: 0;
-    width: 96px;
-    height: 76px;
+    width: 88px;
+    height: 68px;
     border-radius: var(--sp-radius-md);
     overflow: hidden;
     border: 1px solid var(--sp-border);
