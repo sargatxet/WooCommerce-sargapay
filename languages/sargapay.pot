@@ -1,608 +1,1097 @@
-# Copyright (C) 2023 Sargatxet
+# Copyright (C) 2026 Sargatxet
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Sargapay 2.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sargapay\n"
-"Last-Translator: TrakaDev <trakadev@protonmail.com>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2023-01-19T07:45:37+01:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.7.1\n"
+"POT-Creation-Date: 2026-12-06T05:00:27+00:00\n"
+"Project-Id-Version: SargaPay 3.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sargapay\n"
 "X-Domain: sargapay\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
+#: sargapay.php:16
 #: admin/class-sargapay-admin.php:69
 #: admin/class-sargapay-admin.php:70
-msgid "Sargapay"
+#: admin/partials/sargapay-admin-display.php:19
+msgid "SargaPay"
 msgstr ""
 
 #. Plugin URI of the plugin
+#: sargapay.php:17
 msgid "https://sargatxet.cloud/sargapay-cardano/"
 msgstr ""
 
 #. Description of the plugin
-msgid "WordPress payment gateway for crypto."
+#: sargapay.php:18
+msgid "Accept Cardano (ADA) payments directly in your store with automatic order confirmation, QR codes, and one-click browser wallet checkout — no API keys or custody required."
 msgstr ""
 
 #. Author of the plugin
+#: sargapay.php:25
 msgid "Sargatxet"
 msgstr ""
 
 #. Author URI of the plugin
+#: sargapay.php:26
 msgid "https://sargatxet.cloud/"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:325
-msgid "Error: master public key can't be empty"
+#: admin/class-sargapay-admin.php:121
+msgid "Settings saved successfully."
 msgstr ""
 
-#: admin/class-sargapay-admin.php:327
-msgid "Error: master public key has invalid characters"
+#: admin/class-sargapay-admin.php:241
+msgid "SargaPay: Blockfrost Migration Recommended"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:336
-msgid "Error: blockforst testnet api key can't be empty"
+#: admin/class-sargapay-admin.php:242
+msgid "Hosted Blockfrost services are winding down. Switch to Koios (free, decentralized, no API key required) or configure a self-hosted Blockfrost-compatible URL (Dolos, Yaci Store, or Blockfrost RYO)."
 msgstr ""
 
-#: admin/class-sargapay-admin.php:339
-msgid "Error: blockforst testnet api call failed"
+#: admin/class-sargapay-admin.php:243
+msgid "Update Provider Settings →"
 msgstr ""
 
 #: admin/class-sargapay-admin.php:346
-msgid "Error: blockforst mainnet api key can't be empty"
+msgid "Not assigned"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:349
-msgid "Error: blockforst mainnet api call failed"
+#: admin/class-sargapay-admin.php:387
+msgid "Error: master public key can't be empty"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:354
+#: admin/class-sargapay-admin.php:389
+msgid "Error: master public key has invalid characters"
+msgstr ""
+
+#: admin/class-sargapay-admin.php:397
+msgid "Error: custom API base URL is invalid"
+msgstr ""
+
+#: admin/class-sargapay-admin.php:406
+msgid "Error: Koios API connection failed. Check your custom URL or optional token."
+msgstr ""
+
+#: admin/class-sargapay-admin.php:412
+msgid "Error: Blockfrost Preview API key or a Custom API URL is required"
+msgstr ""
+
+#: admin/class-sargapay-admin.php:416
+msgid "Error: Blockfrost Preview API call failed"
+msgstr ""
+
+#: admin/class-sargapay-admin.php:421
+msgid "Error: Blockfrost Mainnet API key or a Custom API URL is required"
+msgstr ""
+
+#: admin/class-sargapay-admin.php:425
+msgid "Error: Blockfrost Mainnet API call failed"
+msgstr ""
+
+#: admin/class-sargapay-admin.php:431
 msgid "Error: confirmations can't be empty"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:356
+#: admin/class-sargapay-admin.php:433
 msgid "Error: confirmations is not a number"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:358
+#: admin/class-sargapay-admin.php:435
 msgid "Error: confirmations should be 1 or more"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:363
+#: admin/class-sargapay-admin.php:440
 msgid "Error: currency can't be empty"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:365
+#: admin/class-sargapay-admin.php:442
 msgid "Error: currency is not supported select USD, EUR or ADA"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:370
+#: admin/class-sargapay-admin.php:447
 msgid "Error: markup is not a number"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:375
+#: admin/class-sargapay-admin.php:452
 msgid "Error: time to wait can't be empty"
 msgstr ""
 
-#: admin/class-sargapay-admin.php:377
+#: admin/class-sargapay-admin.php:454
 msgid "Error: time to wait is not a number"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:43
-msgid "Allow customers to pay using Cardano ADA"
+#: admin/partials/sargapay-admin-display.php:21
+msgid "Preview Testnet"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:72
-msgid "Enable/Disable"
+#: admin/partials/sargapay-admin-display.php:21
+msgid "Cardano Mainnet"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:73
-msgid "Enable Sargapay Gateway"
+#: admin/partials/sargapay-admin-display.php:22
+msgid "Koios"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:76
-msgid "no"
+#: admin/partials/sargapay-admin-display.php:22
+msgid "Blockfrost / Custom"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:79
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:97
-msgid "Title"
+#: admin/partials/sargapay-admin-display.php:30
+msgid "Unsaved changes"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:81
-msgid "This controls the title which the user sees during checkout."
+#: admin/partials/sargapay-admin-display.php:38
+msgid "Save Settings"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:82
+#: admin/partials/sargapay-admin-display.php:39
+msgid "Saving…"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:46
+msgid "SargaPay settings navigation"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:48
+msgid "General"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:51
+msgid "Provider & Keys"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:54
+msgid "Appearance"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:57
+msgid "Advanced"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:60
+msgid "Orders"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:65
+msgid "Sargatxet Cardano Staking Pool"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:67
+msgid "Sargatxet Cardano Stake Pool"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:70
+msgid "Cardano Stake Pool [SARGA]"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:71
+msgid "Support open-source SargaPay — Delegate to Sargatxet Pool"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:72
+msgid "SargaPay is free and open source. Stake your ADA with Sargatxet Pool to earn Cardano rewards while supporting ongoing plugin development."
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:76
+msgid "Visit Website"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:79
+msgid "Join Discord"
+msgstr ""
+
+#: admin/partials/sargapay-admin-display.php:87
+msgid "Dismiss"
+msgstr ""
+
+#: admin/partials/tab-advanced.php:9
+msgid "Pricing & Payment Window"
+msgstr ""
+
+#: admin/partials/tab-advanced.php:10
+msgid "Configure exchange-rate buffer markup and how long unpaid orders remain open."
+msgstr ""
+
+#: admin/partials/tab-advanced.php:15
+msgid "Exchange Rate Markup (%)"
+msgstr ""
+
+#: admin/partials/tab-advanced.php:17
+msgid "Optional percentage added to the ADA price calculation to cushion volatility (e.g. 2.5 or 5)."
+msgstr ""
+
+#: admin/partials/tab-advanced.php:21
+msgid "Payment Window (Hours)"
+msgstr ""
+
+#: admin/partials/tab-advanced.php:23
+msgid "Orders without sufficient confirmations after this window are automatically cancelled."
+msgstr ""
+
+#: admin/partials/tab-advanced.php:30
+msgid "Automatic Address Pool"
+msgstr ""
+
+#: admin/partials/tab-advanced.php:31
+msgid "SargaPay derives new Cardano addresses automatically in pure PHP during checkout and background cron runs."
+msgstr ""
+
+#: admin/partials/tab-advanced.php:36
+msgid "Unused Mainnet Addresses"
+msgstr ""
+
+#: admin/partials/tab-advanced.php:40
+msgid "Unused Preview Addresses"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:10
+msgid "Theme Presets"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:11
+msgid "Apply a balanced color and corner-radius preset with one click."
+msgstr ""
+
+#: admin/partials/tab-appearance.php:16
+msgid "Clean Light"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:19
+msgid "Midnight Dark"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:22
+msgid "Modern Indigo"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:25
+msgid "Forest Emerald"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:32
+msgid "Colors & Geometry"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:33
+msgid "Fine-tune your storefront payment card colors and corner rounding."
+msgstr ""
+
+#: admin/partials/tab-appearance.php:38
+msgid "Color Mode"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:40
+msgid "Light"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:41
+msgid "Dark"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:42
+msgid "Auto (Match Browser Preference)"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:48
+msgid "Accent"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:56
+msgid "Background"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:64
+msgid "Text"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:74
+msgid "Corner Radius"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:84
+msgid "Content & Visibility"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:85
+msgid "Customize the payment card copy and optional display elements."
+msgstr ""
+
+#: admin/partials/tab-appearance.php:90
+msgid "Payment Card Heading"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:95
+msgid "Payment Card Subtitle"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:102
+msgid "Show QR Code"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:103
+msgid "Display a scannable QR code for mobile Cardano wallets."
+msgstr ""
+
+#: admin/partials/tab-appearance.php:113
+msgid "Show Payment Window Countdown"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:114
+msgid "Remind customers how many hours remain before unpaid orders expire."
+msgstr ""
+
+#: admin/partials/tab-appearance.php:127
+msgid "Live Storefront Preview"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:149
+#: paymentGateway/cardano/functions/sargapay-cancel-order.php:71
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:103
+msgid "Amount Due"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:156
+msgid "Copy"
+msgstr ""
+
+#: admin/partials/tab-appearance.php:178
+msgid "Payment window: 24 hours remaining"
+msgstr ""
+
+#: admin/partials/tab-general.php:9
+msgid "Gateway Status & Mode"
+msgstr ""
+
+#: admin/partials/tab-general.php:10
+msgid "Control whether Cardano ADA payments are live at checkout and which network is active."
+msgstr ""
+
+#: admin/partials/tab-general.php:16
+msgid "Enable SargaPay Gateway"
+msgstr ""
+
+#: admin/partials/tab-general.php:17
+msgid "Display Cardano (ADA) as a payment method during WooCommerce checkout."
+msgstr ""
+
+#: admin/partials/tab-general.php:27
+msgid "Browser Wallet Extensions (CIP-30)"
+msgstr ""
+
+#: admin/partials/tab-general.php:28
+msgid "Automatically detect installed Cardano browser wallets (Lace, Eternl, Vespr, Typhon, Yoroi, etc.) for one-click payment."
+msgstr ""
+
+#: admin/partials/tab-general.php:38
+msgid "Preview Testnet Mode"
+msgstr ""
+
+#: admin/partials/tab-general.php:39
+msgid "Use Cardano Preview Testnet (tADA) for testing orders before accepting real Mainnet payments."
+msgstr ""
+
+#: admin/partials/tab-general.php:51
+msgid "Checkout Display"
+msgstr ""
+
+#: admin/partials/tab-general.php:52
+msgid "Customize the payment method label and description shown on the WooCommerce checkout page."
+msgstr ""
+
+#: admin/partials/tab-general.php:57
+msgid "Checkout Title"
+msgstr ""
+
+#: admin/partials/tab-general.php:58
+#: paymentGateway/cardano/class-sargapay-gateway.php:175
 msgid "Pay with Cardano ADA"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:86
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:105
-msgid "Description"
+#: admin/partials/tab-general.php:62
+msgid "Checkout Description"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:88
-msgid "This controls the description which the user sees during checkout."
+#: admin/partials/tab-general.php:63
+msgid "Pay directly from any Cardano wallet."
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:89
-msgid "Pay using Cardano ADA via our super-cool payment gateway."
+#: admin/partials/tab-general.php:70
+msgid "Confirmations & Fallback Currency"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:92
-msgid "Test mode"
+#: admin/partials/tab-general.php:71
+msgid "Configure how many blockchain confirmations mark an order as paid."
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:93
-msgid "Enable Test Mode"
+#: admin/partials/tab-general.php:76
+msgid "Required Confirmations"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:95
-msgid "Place the payment gateway in test mode to use TESTNET."
+#: admin/partials/tab-general.php:82
+msgid "10 confirmations (~3–4 minutes) is recommended for most stores."
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:96
-#: paymentGateway/cardano/class-sargapay-gateway.php:104
-msgid "yes"
+#: admin/partials/tab-general.php:86
+msgid "Fallback Fiat Currency"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:100
-msgid "Light Wallets"
+#: admin/partials/tab-general.php:92
+msgid "Used only if your store’s WooCommerce currency is not supported by the price feed."
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:101
-msgid "Enable Light Wallets Buttons"
+#: admin/partials/tab-keys.php:9
+msgid "Blockchain Provider"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:103
-msgid "Enable light wallets buttons to pay"
+#: admin/partials/tab-keys.php:10
+msgid "Select how SargaPay verifies payments and fetches protocol parameters. Koios works free out of the box with no API key required."
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:108
-msgid "Public Address Key for Cardano"
+#: admin/partials/tab-keys.php:14
+msgid "Active Provider"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:110
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/Keys.js:98
-msgid "Place the Public Address Key to generate Payment Addresses."
+#: admin/partials/tab-keys.php:16
+msgid "Koios — Free & Decentralized (Recommended, No Token Required)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:113
-msgid "Confirmations"
+#: admin/partials/tab-keys.php:17
+msgid "Blockfrost / Self-Hosted Compatible (Dolos, Yaci Store, Blockfrost RYO)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:116
-msgid "Confirmations needed to accept a transaction as valid."
+#: admin/partials/tab-keys.php:23
+msgid "Blockfrost Migration Recommended"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:136
-msgid "Blockfrost API Key for Mainnet"
+#: admin/partials/tab-keys.php:24
+msgid "Hosted Blockfrost services are winding down. Switch to Koios (free, decentralized, zero configuration) or configure a self-hosted Blockfrost-compatible URL (Dolos, Yaci Store, or Blockfrost RYO)."
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:138
-msgid "Place the API KEY to use BlockFrost to verify transactions on Mainnet."
+#: admin/partials/tab-keys.php:27
+msgid "Switch to Koios (Free)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:142
-msgid "Blockfrost API Key for Preview."
+#: admin/partials/tab-keys.php:34
+msgid "Koios Configuration (Optional)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:144
-msgid "Place the API KEY to use BlockFrost to verify transactions on Preview."
+#: admin/partials/tab-keys.php:35
+msgid "Leave all fields blank to use the free public Koios cluster automatically, or add an optional Bearer Token or self-hosted Koios URL."
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:148
-#: paymentGateway/cardano/class-sargapay-gateway.php:338
-#: build/admin/settings.js:151
-#: src/admin/settings/pages/orders.js:36
-msgid "Currency"
+#: admin/partials/tab-keys.php:41
+msgid "Mainnet Bearer Token (Optional)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:150
-msgid "Currency used in case default currency is not supported."
+#: admin/partials/tab-keys.php:42
+#: admin/partials/tab-keys.php:50
+#: admin/partials/tab-keys.php:88
+#: admin/partials/tab-keys.php:96
+#: admin/partials/tab-keys.php:113
+msgid "Show"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:159
-msgid "Markup"
+#: admin/partials/tab-keys.php:42
+#: admin/partials/tab-keys.php:50
+#: admin/partials/tab-keys.php:88
+#: admin/partials/tab-keys.php:96
+#: admin/partials/tab-keys.php:113
+msgid "Hide"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:161
-msgid "Add a premium to price calculation"
+#: admin/partials/tab-keys.php:44
+#: admin/partials/tab-keys.php:52
+msgid "Leave blank for free public tier"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:166
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/advanced.js:43
-msgid "# of hours of waiting for payment"
+#: admin/partials/tab-keys.php:49
+msgid "Preview Bearer Token (Optional)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:168
-msgid "Select the max number of hours to wait for payments"
+#: admin/partials/tab-keys.php:56
+msgid "Custom Mainnet Koios URL (Optional)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:192
-msgid "Error: You require a Master Public Key to generate  payment addresses."
+#: admin/partials/tab-keys.php:58
+msgid "For self-hosted Koios nodes. Leave blank for api.koios.rest."
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:196
-msgid "Error: Invalid Character in Public Key."
+#: admin/partials/tab-keys.php:62
+msgid "Custom Preview Koios URL (Optional)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:201
-msgid "Error: Invalid Character in BLOCKFROST API KEY for MAINNET."
+#: admin/partials/tab-keys.php:70
+msgid "Blockfrost / Self-Hosted Compatible Settings"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:205
-msgid "Error: You need a BLOCKFROST API KEY for MAINNET to validate transactions."
+#: admin/partials/tab-keys.php:71
+msgid "Point to your self-hosted Dolos, Yaci Store, or blockfrost-backend-ryo URL (API key optional), or enter a Blockfrost project_id."
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:211
-msgid "Error: Invalid Character in BLOCKFROST API KEY for PREVIEW."
+#: admin/partials/tab-keys.php:76
+msgid "Custom Mainnet Base URL (Self-Hosted)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:215
-msgid "Error: You need a BLOCKFROST API KEY for Preview to validate transactions."
+#: admin/partials/tab-keys.php:81
+msgid "Custom Preview Base URL (Self-Hosted)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:251
-msgid "Error: Connection Failed"
+#: admin/partials/tab-keys.php:87
+msgid "Mainnet API Key"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:311
-msgid "TEST MODE"
+#: admin/partials/tab-keys.php:95
+msgid "Preview API Key"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:339
-msgid "ADA Price"
+#: admin/partials/tab-keys.php:105
+msgid "Account Master Public Key (xpub)"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:341
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:108
-msgid "ADA Total"
+#: admin/partials/tab-keys.php:106
+msgid "Unique payment addresses are derived automatically on your server in pure PHP. Your xpub never leaves WordPress."
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:344
-msgid "ADA exchange rate is calculated at the time the order is made"
+#: admin/partials/tab-keys.php:112
+msgid "Master Public Key"
 msgstr ""
 
-#: paymentGateway/cardano/class-sargapay-gateway.php:350
-msgid "Contact the admin to provide you with a payment address."
+#: admin/partials/tab-keys.php:115
+msgid "xpub..., acct_xvk..., or 128-character hex"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:42
-msgid "ERROR PLEASE CONTACT THE ADMIN TO PROCEED WITH THE ORDER"
+#: admin/partials/tab-keys.php:116
+msgid "Accepts CIP-1852 xpub, acct_xvk (Bech32), or 128-character hex format."
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:46
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:52
-msgid "BE AWARE THIS IS A TESTNET PAYMENT ADDRESS"
+#: admin/partials/tab-keys.php:120
+msgid "Derivation index"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:58
-msgid "Time left to make the payment "
+#: admin/partials/tab-keys.php:122
+msgid "Test Public Key"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:65
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:70
-#: build/admin/settings.js:151
-#: src/admin/settings/pages/orders.js:47
+#: admin/partials/tab-keys.php:123
+msgid "Deriving…"
+msgstr ""
+
+#: admin/partials/tab-orders.php:8
+msgid "Cardano Orders"
+msgstr ""
+
+#: admin/partials/tab-orders.php:9
+msgid "Recent WooCommerce orders placed with SargaPay (up to 200 most recent)."
+msgstr ""
+
+#: admin/partials/tab-orders.php:18
+msgid "Search by order ID or address…"
+msgstr ""
+
+#: admin/partials/tab-orders.php:21
+msgid "All Statuses"
+msgstr ""
+
+#: admin/partials/tab-orders.php:22
+msgid "Completed"
+msgstr ""
+
+#: admin/partials/tab-orders.php:23
+msgid "On Hold"
+msgstr ""
+
+#: admin/partials/tab-orders.php:24
+msgid "Cancelled"
+msgstr ""
+
+#: admin/partials/tab-orders.php:25
+msgid "Failed"
+msgstr ""
+
+#: admin/partials/tab-orders.php:33
+msgid "Order"
+msgstr ""
+
+#: admin/partials/tab-orders.php:34
+msgid "Date"
+msgstr ""
+
+#: admin/partials/tab-orders.php:35
+msgid "Status"
+msgstr ""
+
+#: admin/partials/tab-orders.php:36
+msgid "Total (ADA)"
+msgstr ""
+
+#: admin/partials/tab-orders.php:37
+msgid "Rate"
+msgstr ""
+
+#: admin/partials/tab-orders.php:38
+#: paymentGateway/cardano/functions/sargapay-cancel-order.php:83
+#: paymentGateway/cardano/functions/sargapay-send-email.php:163
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:115
 msgid "Payment Address"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:75
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:81
-msgid "Pay Now"
+#: admin/partials/tab-orders.php:45
+msgid "No matching Cardano orders found."
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:83
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:90
-msgid "Building Transaction"
+#: paymentGateway/cardano/class-sargapay-confirm-payment.php:158
+msgid "Cardano payment confirmed."
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:93
-#: build/admin/settings.js:151
-#: src/admin/settings/pages/orders.js:41
-msgid "Total ADA"
+#. translators: 1: confirmation count, 2: tx hash, 3: explorer url
+#: paymentGateway/cardano/class-sargapay-confirm-payment.php:165
+#, php-format
+msgid "Cardano payment confirmed (%1$d confirmations). Tx: %2$s (%3$s)"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:97
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:66
-msgid "Payment Address Copied!"
+#. translators: 1: received ADA, 2: expected ADA
+#: paymentGateway/cardano/class-sargapay-confirm-payment.php:193
+#, php-format
+msgid "Partial Cardano payment detected: %1$s / %2$s ADA received. Awaiting remaining balance."
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:103
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:103
-msgid "Amount Copied!"
+#: paymentGateway/cardano/class-sargapay-confirm-payment.php:201
+#: paymentGateway/cardano/class-sargapay-confirm-payment.php:210
+msgid "Cardano payment window expired."
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:108
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:113
-msgid "Copy Payment Address"
+#: paymentGateway/cardano/class-sargapay-gateway.php:85
+msgid "Allow customers to pay using Cardano ADA"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:111
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:116
+#: paymentGateway/cardano/class-sargapay-gateway.php:126
+#: paymentGateway/cardano/functions/sargapay-send-email.php:141
+msgid "Complete your Cardano payment"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:127
+msgid "Send the exact ADA amount below or pay instantly with your browser wallet."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:165
+msgid "Enable/Disable"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:166
+msgid "Enable Sargapay Gateway"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:169
+msgid "no"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:172
+msgid "Title"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:174
+msgid "This controls the title which the user sees during checkout."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:179
+msgid "Description"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:181
+msgid "This controls the description which the user sees during checkout."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:182
+msgid "Pay using Cardano ADA via our super-cool payment gateway."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:185
+msgid "Test mode"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:186
+msgid "Enable Test Mode"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:188
+msgid "Place the payment gateway in test mode to use TESTNET."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:189
+#: paymentGateway/cardano/class-sargapay-gateway.php:197
+msgid "yes"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:193
+msgid "Light Wallets"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:194
+msgid "Enable Light Wallets Buttons"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:196
+msgid "Enable light wallets buttons to pay"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:201
+msgid "Public Address Key for Cardano"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:203
+msgid "Place the Public Address Key to generate Payment Addresses."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:206
+msgid "Confirmations"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:209
+msgid "Confirmations needed to accept a transaction as valid."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:229
+msgid "Blockfrost API Key for Mainnet"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:231
+msgid "Place the API KEY to use BlockFrost to verify transactions on Mainnet."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:235
+msgid "Blockfrost API Key for Preview."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:237
+msgid "Place the API KEY to use BlockFrost to verify transactions on Preview."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:241
+#: paymentGateway/cardano/class-sargapay-gateway.php:451
+msgid "Currency"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:243
+msgid "Currency used in case default currency is not supported."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:252
+msgid "Markup"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:254
+msgid "Add a premium to price calculation"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:259
+msgid "# of hours of waiting for payment"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:261
+msgid "Select the max number of hours to wait for payments"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:282
+msgid "Error: You require a Master Public Key to generate  payment addresses."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:286
+msgid "Error: Invalid Character in Public Key."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:291
+msgid "Error: Invalid Character in BLOCKFROST API KEY for MAINNET."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:295
+msgid "Error: You need a BLOCKFROST API KEY for MAINNET to validate transactions."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:301
+msgid "Error: Invalid Character in BLOCKFROST API KEY for Preview."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:305
+msgid "Error: You need a BLOCKFROST API KEY for Preview to validate transactions."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:326
+msgid "Error: Provider connection failed — "
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:424
+msgid "TESTNET MODE (Preview)"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:455
+msgid "ADA Price"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:460
+msgid "ADA Total"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:465
+msgid "ADA exchange rate is locked when your order is placed."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:470
+msgid "Unable to fetch the current ADA exchange rate. Please try again in a moment."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:665
+msgid "Awaiting valid Cardano payment"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:689
+msgid "Unable to generate a Cardano payment address. Please contact the store administrator."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-gateway.php:690
+msgid "Payment error: "
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-generateQR.php:110
+#: paymentGateway/cardano/functions/sargapay-send-email.php:176
+msgid "Cardano Payment QR Code"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-rest-tx.php:72
+msgid "Security check failed. Please refresh the page and try again."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-rest-tx.php:86
+#: paymentGateway/cardano/class-sargapay-rest-tx.php:126
+msgid "Gateway unavailable"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-rest-tx.php:96
+msgid "Unable to load protocol parameters"
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-rest-tx.php:119
+msgid "Invalid signed transaction payload."
+msgstr ""
+
+#: paymentGateway/cardano/class-sargapay-rest-tx.php:136
+msgid "Transaction submission failed."
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-cancel-order.php:38
+msgid "ERROR PLEASE CONTACT THE ADMIN TO PROCEED WITH THE ORDER"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-cancel-order.php:55
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:83
+msgid "Building Transaction..."
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-cancel-order.php:60
+#: paymentGateway/cardano/functions/sargapay-send-email.php:128
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:92
+msgid "Cardano ADA"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-cancel-order.php:62
+#: paymentGateway/cardano/functions/sargapay-send-email.php:131
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:94
+msgid "Testnet (Preview)"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-cancel-order.php:77
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:109
 msgid "Copy Amount"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-cancel-order.php:120
-msgctxt "Number of Hours"
-msgid "%d hour has passed and your order was canceled, the payment address is no longer valid."
-msgid_plural "%d hours have passed and your order was canceled, the payment address is no longer valid."
-msgstr[0] ""
-msgstr[1] ""
+#: paymentGateway/cardano/functions/sargapay-cancel-order.php:87
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:119
+msgid "Copy Address"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-cancel-order.php:101
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:133
+msgid "Pay Instantly with Browser Wallet"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-cancel-order.php:109
+msgid "Time left to make the payment"
+msgstr ""
 
 #: paymentGateway/cardano/functions/sargapay-cardano-currency.php:28
 msgid "Cardano"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-save-address.php:70
+#: paymentGateway/cardano/functions/sargapay-save-address.php:31
+msgid "Unauthorized"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-save-address.php:40
+msgid "Invalid action type"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-save-address.php:45
+msgid "Gateway not initialized"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-save-address.php:65
+msgid "Database error"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-save-address.php:87
 msgid "Error no request sent :("
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-save-address.php:104
-msgid " Addresses Generated and Saved in Database."
+#: paymentGateway/cardano/functions/sargapay-save-address.php:118
+#, php-format
+msgid "%d address(es) generated and saved in database."
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:30
-msgid "Instructions for payment will be send soon!"
+#: paymentGateway/cardano/functions/sargapay-send-email.php:51
+#: paymentGateway/cardano/functions/sargapay-send-email.php:53
+msgid "Your Cardano payment instructions will be sent shortly."
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:32
-msgid ""
-"Instructions for payment will be send soon!\n"
-""
+#: paymentGateway/cardano/functions/sargapay-send-email.php:63
+msgid "CARDANO (ADA) PAYMENT INSTRUCTIONS"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:73
-#: paymentGateway/cardano/functions/sargapay-send-email.php:74
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:130
-msgid "Payment Instructions "
+#: paymentGateway/cardano/functions/sargapay-send-email.php:65
+msgid "Network: Preview Testnet (tADA)"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:75
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:121
+#: paymentGateway/cardano/functions/sargapay-send-email.php:67
+msgid "Amount Due:"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-send-email.php:68
+msgid "Payment Address:"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-send-email.php:70
+#: paymentGateway/cardano/functions/sargapay-send-email.php:111
+#, php-format
 msgctxt "Number of Hours"
-msgid "Remember that you have %d hour to pay for your order before it's automatically canceled."
-msgid_plural "Remember that you have %d hours to pay for your order before it's automatically canceled."
+msgid "Please send payment within %d hour before your order expires automatically."
+msgid_plural "Please send payment within %d hours before your order expires automatically."
 msgstr[0] ""
 msgstr[1] ""
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:76
-msgid "Total Amount in ADA "
+#: paymentGateway/cardano/functions/sargapay-send-email.php:139
+#, php-format
+msgid "Complete your Cardano payment for Order #%d"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:78
-msgid " TESTNET ADDRESS"
+#: paymentGateway/cardano/functions/sargapay-send-email.php:153
+msgid "Exact Amount Due"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:80
-msgid "Address"
+#: paymentGateway/cardano/functions/sargapay-send-email.php:163
+msgid "Testnet Payment Address"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:84
-msgid "You can verify the payment address and amount if you login and go to my-account/orders"
+#: paymentGateway/cardano/functions/sargapay-send-email.php:182
+msgid "Scan with any Cardano mobile wallet to pay"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-settings.php:57
+#. translators: %s: link to customer orders page
+#: paymentGateway/cardano/functions/sargapay-send-email.php:193
+#, php-format
+msgid "You can verify this payment address and live order status anytime in <a href=\"%s\" style=\"color:%s;text-decoration:underline;\">My Account &rarr; Orders</a>."
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-send-email.php:200
+msgid "You can verify this payment address and order status anytime in your account orders page."
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-send-email.php:256
+#, php-format
+msgid "Cardano Payment Instructions — %s"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-send-email.php:258
+#, php-format
+msgid "Payment Instructions for Order #%d"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-send-email.php:259
+msgid "Cardano Payment Instructions"
+msgstr ""
+
+#: paymentGateway/cardano/functions/sargapay-settings.php:37
 msgid "Settings"
 msgstr ""
 
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:45
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:139
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:69
 msgid "ERROR PLEASE CONTACT ADMIN TO PROCEED WITH THE ORDER"
 msgstr ""
 
-#: public/class-sargapay-public.php:115
-#: public/class-sargapay-public.php:127
-msgid "Cardano Wallet Not Found!"
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:144
+#, php-format
+msgctxt "Number of Hours"
+msgid "Please send payment within %d hour before the order expires automatically."
+msgid_plural "Please send payment within %d hours before the order expires automatically."
+msgstr[0] ""
+msgstr[1] ""
+
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:166
+#, php-format
+msgid "Cardano Payment Instructions for Order #%d — %s"
 msgstr ""
 
-#: public/class-sargapay-public.php:116
-#: public/class-sargapay-public.php:128
-msgid "Something Went Wrong!"
+#: public/class-sargapay-public.php:132
+msgid "No Cardano wallet extensions detected. Install Lace, Eternl, Vespr, Typhon, or Yoroi — or send manually using the address above."
 msgstr ""
 
-#: public/class-sargapay-public.php:117
-#: public/class-sargapay-public.php:129
-msgid "Paid"
+#: public/class-sargapay-public.php:133
+msgid "Something went wrong while building the transaction."
 msgstr ""
 
-#: public/class-sargapay-public.php:119
-#: public/class-sargapay-public.php:131
-msgid "Wrong Network, Please Select the Correct Network"
+#: public/class-sargapay-public.php:134
+msgid "Payment Submitted!"
 msgstr ""
 
-#: sargapay.php:74
-msgid "Plugin NOT activated: WooCommerce is required"
+#: public/class-sargapay-public.php:135
+msgid "Wrong network selected in your wallet. Please switch to the required Cardano network and try again."
 msgstr ""
 
-#: sargapay.php:77
-msgid "Plugin NOT activated: Minimum PHP version required is 7.4"
+#: public/class-sargapay-public.php:136
+msgid "Copied!"
 msgstr ""
 
-#: sargapay.php:97
+#: public/class-sargapay-public.php:137
+msgid "Building transaction..."
+msgstr ""
+
+#: public/class-sargapay-public.php:138
+msgid "Waiting for wallet signature..."
+msgstr ""
+
+#: public/class-sargapay-public.php:139
+msgid "Submitting transaction..."
+msgstr ""
+
+#: public/class-sargapay-public.php:140
+msgid "View on Explorer"
+msgstr ""
+
+#: public/class-sargapay-public.php:141
+msgid "Pay with"
+msgstr ""
+
+#: sargapay.php:79
+msgid "Plugin NOT activated: WooCommerce is required."
+msgstr ""
+
+#: sargapay.php:82
+msgid "Plugin NOT activated: Minimum PHP version required is 7.4."
+msgstr ""
+
+#: sargapay.php:111
 msgid "Every 10 Minutes"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/utils/get-nav.js:7
-msgid "General"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/utils/get-nav.js:11
-msgid "Keys"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/utils/get-nav.js:15
-msgid "Advanced"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/utils/get-nav.js:19
-msgid "Orders"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/atoms/save-btn.js:25
-msgid "Save Settings"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/atoms/save-btn.js:25
-msgid "Saved"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/organisms/SettingsHeader.js:26
-msgid "Sargapay Settings"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/advanced.js:17
-msgid "Add a % to exchange rate from fiat to crypto calculation"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/advanced.js:26
-msgid "Add Markup"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/advanced.js:48
-msgid "Unused Addresses Mainnet"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/advanced.js:52
-msgid "Unused Addresses Testnet"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:23
-msgid "Enable Plugin"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:27
-msgid "Check to Enable Sargapay Gateway"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:47
-msgid "Enable Light Wallets"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:51
-msgid "Check to Enable Light Wallets Buttons"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:71
-msgid "Enable Testnet Mode"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:75
-msgid "Check to Enable Testmode"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:98
-msgid "Title showing on checkout"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:106
-msgid "Description show on checkout"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:113
-msgid "Confirmations needed to valid payment"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/general.js:179
-msgid "Default Fiat Currency"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/Keys.js:97
-#: src/admin/settings/pages/Keys.js:103
-msgid "Public Master Key"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/Keys.js:113
-#: src/admin/settings/pages/Keys.js:114
-msgid "Select Index"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/Keys.js:134
-msgid "Invalid Public Key"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/Keys.js:163
-#: src/admin/settings/pages/Keys.js:164
-msgid "Blockfrost Key"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/Keys.js:168
-msgid "Place your Mainnet Api Key from Blockfrost"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/Keys.js:185
-#: src/admin/settings/pages/Keys.js:186
-msgid "Blockfrost Testnet Key"
-msgstr ""
-
-#: build/admin/settings.js:1
-#: src/admin/settings/pages/Keys.js:192
-msgid "Place your Preview Api Key from Blockfrost"
-msgstr ""
-
-#: build/admin/settings.js:151
-#: src/admin/settings/pages/orders.js:26
-msgid "Status"
-msgstr ""
-
-#: build/admin/settings.js:151
-#: src/admin/settings/pages/orders.js:27
-msgid "Date"
-msgstr ""
-
-#: build/admin/settings.js:151
-#: src/admin/settings/pages/orders.js:30
-msgid "Price ADA"
-msgstr ""
-
-#: build/admin/settings.js:151
-#: src/admin/settings/pages/orders.js:63
-msgid "No Orders Done With This Payment Gateway"
-msgstr ""
-
-#: build/admin/settings.js:151
-#: src/reducer/settings-reducer.js:20
-msgid "An error occurred."
-msgstr ""
-
-#: build/admin/settings.js:151
-#: src/reducer/settings-reducer.js:35
-msgid "Saved Successfully."
 msgstr ""
