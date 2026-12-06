@@ -66,7 +66,7 @@ function sargapay_thank_you_text($thank_you_title, $order)
     ));
 
     if ($wpdb->last_error !== '' || empty($query_address)) {
-        echo '<p>' . esc_html__('ERROR PLEASE CONTACT ADMIN TO PROCEED WITH THE ORDER', 'sargapay') . '</p>';
+        echo '<p>' . esc_html__('Unable to load payment details for this order. Please contact the store administrator.', 'sargapay') . '</p>';
         return $thank_you_title;
     }
 
@@ -141,6 +141,7 @@ function sargapay_thank_you_text($thank_you_title, $order)
                 <?php
                 echo esc_html(
                     sprintf(
+                        /* translators: %d: number of hours before the order expires */
                         _nx(
                             'Please send payment within %d hour before the order expires automatically.',
                             'Please send payment within %d hours before the order expires automatically.',
@@ -163,7 +164,8 @@ function sargapay_thank_you_text($thank_you_title, $order)
         $png_bytes    = $qr->generate_png_bytes($payment_address);
         $email        = $order->get_billing_email();
         $site_name    = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
-        $subject      = sprintf(__('Cardano Payment Instructions for Order #%d — %s', 'sargapay'), $order_id, $site_name);
+        /* translators: 1: WooCommerce order ID, 2: store name */
+        $subject      = sprintf(__('Cardano Payment Instructions for Order #%1$d — %2$s', 'sargapay'), $order_id, $site_name);
         $file_name    = 'cardano-order-' . $order_id . '-qr.png';
         $testnet_bool = (bool) $query_address[0]->testnet;
 

@@ -84,7 +84,7 @@ function sargapay_save_address()
         ));
     } elseif ($action_type === 'save_address') {
         if (!$addresses || count($addresses) < 1) {
-            wp_send_json_error(array('message' => __('Error no request sent :(', 'sargapay')), 400);
+            wp_send_json_error(array('message' => __('Error: No addresses were provided in the request.', 'sargapay')), 400);
         }
 
         $next_index = $was_null ? 0 : ($last_index + 1);
@@ -115,6 +115,7 @@ function sargapay_save_address()
                 $saved++;
             }
         }
+        /* translators: %d: number of Cardano addresses generated and saved */
         wp_send_json(sprintf(__('%d address(es) generated and saved in database.', 'sargapay'), $saved));
     }
 

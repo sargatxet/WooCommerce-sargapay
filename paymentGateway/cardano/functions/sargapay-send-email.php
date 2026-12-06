@@ -67,6 +67,7 @@ function sargapay_add_content_wc_order_email($order, $sent_to_admin, $plain_text
         echo esc_html__('Amount Due:', 'sargapay') . ' ' . $total . " ADA\n";
         echo esc_html__('Payment Address:', 'sargapay') . ' ' . $address . "\n";
         echo sprintf(
+            /* translators: %d: number of hours before the order expires */
             _nx(
                 'Please send payment within %d hour before your order expires automatically.',
                 'Please send payment within %d hours before your order expires automatically.',
@@ -108,6 +109,7 @@ function sargapay_build_payment_email_html(array $args)
         : '#2563eb';
 
     $window_text = sprintf(
+        /* translators: %d: number of hours before the order expires */
         _nx(
             'Please send payment within %d hour before your order expires automatically.',
             'Please send payment within %d hours before your order expires automatically.',
@@ -136,6 +138,7 @@ function sargapay_build_payment_email_html(array $args)
         <h2 style="margin:0 0 6px 0;font-size:18px;font-weight:700;color:#0f172a;line-height:1.3;">
             <?php
             if ($order_id > 0) {
+                /* translators: %d: WooCommerce order ID */
                 echo esc_html(sprintf(__('Complete your Cardano payment for Order #%d', 'sargapay'), $order_id));
             } else {
                 echo esc_html__('Complete your Cardano payment', 'sargapay');
@@ -189,8 +192,8 @@ function sargapay_build_payment_email_html(array $args)
             if ($orders_url !== '') {
                 printf(
                     wp_kses(
-                        /* translators: %s: link to customer orders page */
-                        __('You can verify this payment address and live order status anytime in <a href="%s" style="color:%s;text-decoration:underline;">My Account &rarr; Orders</a>.', 'sargapay'),
+                        /* translators: 1: URL to customer orders page, 2: accent hex color */
+                        __('You can verify this payment address and live order status anytime in <a href="%1$s" style="color:%2$s;text-decoration:underline;">My Account &rarr; Orders</a>.', 'sargapay'),
                         array('a' => array('href' => array(), 'style' => array()))
                     ),
                     esc_url($orders_url),
@@ -253,9 +256,17 @@ function sargapay_send_email_woocommerce_style($email, $subject, $testnet_bool, 
     $site_name = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
     $mail_subject = !empty($subject)
         ? $subject
-        : sprintf(__('Cardano Payment Instructions — %s', 'sargapay'), $site_name);
+        : sprintf(
+            /* translators: %s: store name */
+            __('Cardano Payment Instructions — %s', 'sargapay'),
+            $site_name
+        );
     $heading = $order_id > 0
-        ? sprintf(__('Payment Instructions for Order #%d', 'sargapay'), $order_id)
+        ? sprintf(
+            /* translators: %d: WooCommerce order ID */
+            __('Payment Instructions for Order #%d', 'sargapay'),
+            $order_id
+        )
         : __('Cardano Payment Instructions', 'sargapay');
 
     $body_html = sargapay_build_payment_email_html(array(

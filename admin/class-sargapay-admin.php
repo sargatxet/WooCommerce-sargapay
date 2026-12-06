@@ -439,7 +439,7 @@ class Sargapay_Admin
         if (empty($currency)) {
             return __('Error: currency can\'t be empty', 'sargapay');
         } elseif (!($currency === 'USD' || $currency === 'EUR' || $currency === 'ADA')) {
-            return __('Error: currency is not supported select USD, EUR or ADA', 'sargapay');
+            return __('Error: currency is not supported. Select USD, EUR, or ADA.', 'sargapay');
         }
 
         $markup = $request->get_param('markup');

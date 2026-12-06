@@ -163,7 +163,7 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
         $this->form_fields = array(
             'enabled' => array(
                 'title'       => __('Enable/Disable', 'sargapay'),
-                'label'       => __('Enable Sargapay Gateway', 'sargapay'),
+                'label'       => __('Enable SargaPay Gateway', 'sargapay'),
                 'type'        => 'checkbox',
                 'description' => '',
                 'default'     => __('no', 'sargapay'),
@@ -179,13 +179,13 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
                 'title'       => __('Description', 'sargapay'),
                 'type'        => 'textarea',
                 'description' => __('This controls the description which the user sees during checkout.', 'sargapay'),
-                'default'     => __('Pay using Cardano ADA via our super-cool payment gateway.', 'sargapay'),
+                'default'     => __('Pay directly with Cardano ADA from any wallet.', 'sargapay'),
             ),
             'testmode' => array(
                 'title'       => __('Test mode', 'sargapay'),
                 'label'       => __('Enable Test Mode', 'sargapay'),
                 'type'        => 'checkbox',
-                'description' => __('Place the payment gateway in test mode to use TESTNET.', 'sargapay'),
+                'description' => __('Place the payment gateway in test mode to use Preview Testnet.', 'sargapay'),
                 'default'     => __('yes', 'sargapay'),
                 'desc_tip'    => true,
             ),
@@ -193,7 +193,7 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
                 'title'       => __('Light Wallets', 'sargapay'),
                 'label'       => __('Enable Light Wallets Buttons', 'sargapay'),
                 'type'        => 'checkbox',
-                'description' => __('Enable light wallets buttons to pay', 'sargapay'),
+                'description' => __('Enable browser light wallet buttons at checkout.', 'sargapay'),
                 'default'     => __('yes', 'sargapay'),
                 'desc_tip'    => true,
             ),
@@ -228,13 +228,13 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
             'blockfrost_key' => array(
                 'title'       => '<a href="https://blockfrost.io/">' . __('Blockfrost API Key for Mainnet', 'sargapay') . '</a>',
                 'type'        => 'password',
-                'description' => __('Place the API KEY to use BlockFrost to verify transactions on Mainnet.', 'sargapay'),
+                'description' => __('Enter your Blockfrost API key to verify transactions on Mainnet.', 'sargapay'),
                 'desc_tip'    => true,
             ),
             'blockfrost_test_key' => array(
-                'title'       => '<a href="https://blockfrost.io/">' . __('Blockfrost API Key for Preview.', 'sargapay') . '</a>',
+                'title'       => '<a href="https://blockfrost.io/">' . __('Blockfrost API Key for Preview', 'sargapay') . '</a>',
                 'type'        => 'password',
-                'description' => __('Place the API KEY to use BlockFrost to verify transactions on Preview.', 'sargapay'),
+                'description' => __('Enter your Blockfrost API key to verify transactions on Preview.', 'sargapay'),
                 'desc_tip'    => true,
             ),
             'currency' => array(
@@ -279,30 +279,30 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
         parent::process_admin_options();
         $errors = 0;
         if (empty($_POST['woocommerce_sargapay_mpk'])) {
-            WC_Admin_Settings::add_error(__('Error: You require a Master Public Key to generate  payment addresses.', 'sargapay'));
+            WC_Admin_Settings::add_error(__('Error: You require a Master Public Key to generate payment addresses.', 'sargapay'));
             $errors = 1;
         }
         if (!preg_match("/^[A-Za-z0-9_]+$/", $_POST['woocommerce_sargapay_mpk'])) {
-            WC_Admin_Settings::add_error(__('Error: Invalid Character in Public Key.', 'sargapay'));
+            WC_Admin_Settings::add_error(__('Error: Invalid character in Public Key.', 'sargapay'));
             $errors = 1;
         }
         if (empty($_POST['woocommerce_sargapay_testmode'])) {
             if (!preg_match("/^[A-Za-z0-9]+$/", $_POST['woocommerce_sargapay_blockfrost_key'])) {
-                WC_Admin_Settings::add_error(__('Error: Invalid Character in BLOCKFROST API KEY for MAINNET.', 'sargapay'));
+                WC_Admin_Settings::add_error(__('Error: Invalid character in Blockfrost API key for Mainnet.', 'sargapay'));
                 $errors = 2;
             }
             if (empty($_POST['woocommerce_sargapay_blockfrost_key'])) {
-                WC_Admin_Settings::add_error(__('Error: You need a BLOCKFROST API KEY for MAINNET to validate transactions.', 'sargapay'));
+                WC_Admin_Settings::add_error(__('Error: You need a Blockfrost API key for Mainnet to validate transactions.', 'sargapay'));
                 $errors = 1;
             }
             $errors = $this->check_API_KEY(0, $_POST['woocommerce_sargapay_blockfrost_key']);
         } else if ($_POST['woocommerce_sargapay_testmode'] == 1) {
             if (!preg_match("/^[A-Za-z0-9]+$/", $_POST['woocommerce_sargapay_blockfrost_test_key'])) {
-                WC_Admin_Settings::add_error(__('Error: Invalid Character in BLOCKFROST API KEY for Preview.', 'sargapay'));
+                WC_Admin_Settings::add_error(__('Error: Invalid character in Blockfrost API key for Preview.', 'sargapay'));
                 $errors = 1;
             }
             if (empty($_POST['woocommerce_sargapay_blockfrost_test_key'])) {
-                WC_Admin_Settings::add_error(__('Error: You need a BLOCKFROST API KEY for Preview to validate transactions.', 'sargapay'));
+                WC_Admin_Settings::add_error(__('Error: You need a Blockfrost API key for Preview to validate transactions.', 'sargapay'));
                 $errors = 1;
             }
             $errors = $this->check_API_KEY($_POST['woocommerce_sargapay_testmode'], $_POST['woocommerce_sargapay_blockfrost_test_key']);

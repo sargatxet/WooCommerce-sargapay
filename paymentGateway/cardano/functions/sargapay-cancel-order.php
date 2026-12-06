@@ -35,7 +35,7 @@ function sargapay_view_order_cancel_notice($order_id)
     );
 
     if ($wpdb->last_error !== '' || empty($query_address)) {
-        echo '<p>' . esc_html__('ERROR PLEASE CONTACT THE ADMIN TO PROCEED WITH THE ORDER', 'sargapay') . '</p>';
+        echo '<p>' . esc_html__('Unable to load payment details for this order. Please contact the store administrator.', 'sargapay') . '</p>';
         return;
     }
 

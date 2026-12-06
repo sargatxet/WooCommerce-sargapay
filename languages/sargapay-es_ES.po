@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-06T05:00:27+00:00\n"
+"POT-Creation-Date: 2026-12-06T05:13:14+00:00\n"
 "Project-Id-Version: SargaPay 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sargapay\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -112,8 +112,8 @@ msgid "Error: currency can't be empty"
 msgstr "Error: la moneda no puede estar vacía"
 
 #: admin/class-sargapay-admin.php:442
-msgid "Error: currency is not supported select USD, EUR or ADA"
-msgstr "Error: la moneda no es compatible; selecciona USD, EUR o ADA"
+msgid "Error: currency is not supported. Select USD, EUR, or ADA."
+msgstr "Error: moneda no compatible. Selecciona USD, EUR o ADA."
 
 #: admin/class-sargapay-admin.php:447
 msgid "Error: markup is not a number"
@@ -374,8 +374,9 @@ msgid "Control whether Cardano ADA payments are live at checkout and which netwo
 msgstr "Controla si los pagos con Cardano ADA están activos al finalizar la compra y qué red está habilitada."
 
 #: admin/partials/tab-general.php:16
+#: paymentGateway/cardano/class-sargapay-gateway.php:166
 msgid "Enable SargaPay Gateway"
-msgstr "Habilitar pasarela SargaPay"
+msgstr "Activar pasarela SargaPay"
 
 #: admin/partials/tab-general.php:17
 msgid "Display Cardano (ADA) as a payment method during WooCommerce checkout."
@@ -637,7 +638,7 @@ msgstr "Tasa"
 
 #: admin/partials/tab-orders.php:38
 #: paymentGateway/cardano/functions/sargapay-cancel-order.php:83
-#: paymentGateway/cardano/functions/sargapay-send-email.php:163
+#: paymentGateway/cardano/functions/sargapay-send-email.php:166
 #: paymentGateway/cardano/functions/sargapay-thank-you-page.php:115
 msgid "Payment Address"
 msgstr "Dirección de pago"
@@ -672,7 +673,7 @@ msgid "Allow customers to pay using Cardano ADA"
 msgstr "Permite a los clientes pagar usando Cardano ADA"
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:126
-#: paymentGateway/cardano/functions/sargapay-send-email.php:141
+#: paymentGateway/cardano/functions/sargapay-send-email.php:144
 msgid "Complete your Cardano payment"
 msgstr "Completa tu pago con Cardano"
 
@@ -683,10 +684,6 @@ msgstr "Envía el importe exacto en ADA o paga al instante con tu cartera del na
 #: paymentGateway/cardano/class-sargapay-gateway.php:165
 msgid "Enable/Disable"
 msgstr "Habilitar/Deshabilitar"
-
-#: paymentGateway/cardano/class-sargapay-gateway.php:166
-msgid "Enable Sargapay Gateway"
-msgstr "Habilitar pasarela SargaPay"
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:169
 msgid "no"
@@ -709,8 +706,8 @@ msgid "This controls the description which the user sees during checkout."
 msgstr "Controla la descripción que ve el cliente al finalizar la compra."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:182
-msgid "Pay using Cardano ADA via our super-cool payment gateway."
-msgstr "Paga con Cardano ADA usando nuestra pasarela de pago."
+msgid "Pay directly with Cardano ADA from any wallet."
+msgstr "Paga directamente con Cardano ADA desde cualquier cartera."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:185
 msgid "Test mode"
@@ -721,8 +718,8 @@ msgid "Enable Test Mode"
 msgstr "Habilitar modo de pruebas"
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:188
-msgid "Place the payment gateway in test mode to use TESTNET."
-msgstr "Activa el modo de pruebas para usar la red TESTNET."
+msgid "Place the payment gateway in test mode to use Preview Testnet."
+msgstr "Pon la pasarela de pago en modo de pruebas para usar Preview Testnet."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:189
 #: paymentGateway/cardano/class-sargapay-gateway.php:197
@@ -738,8 +735,8 @@ msgid "Enable Light Wallets Buttons"
 msgstr "Habilitar botones de billeteras ligeras"
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:196
-msgid "Enable light wallets buttons to pay"
-msgstr "Habilitar botones de billeteras ligeras para pagar"
+msgid "Enable browser light wallet buttons at checkout."
+msgstr "Activar botones de carteras ligeras del navegador en el pago."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:201
 msgid "Public Address Key for Cardano"
@@ -762,16 +759,16 @@ msgid "Blockfrost API Key for Mainnet"
 msgstr "Clave API de Blockfrost para Mainnet"
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:231
-msgid "Place the API KEY to use BlockFrost to verify transactions on Mainnet."
-msgstr "Introduce la clave API de Blockfrost para verificar transacciones en Mainnet."
+msgid "Enter your Blockfrost API key to verify transactions on Mainnet."
+msgstr "Introduce tu clave API de Blockfrost para verificar transacciones en Mainnet."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:235
-msgid "Blockfrost API Key for Preview."
-msgstr "Clave API de Blockfrost para Preview."
+msgid "Blockfrost API Key for Preview"
+msgstr "Clave API de Blockfrost para Preview"
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:237
-msgid "Place the API KEY to use BlockFrost to verify transactions on Preview."
-msgstr "Introduce la clave API de Blockfrost para verificar transacciones en Preview."
+msgid "Enter your Blockfrost API key to verify transactions on Preview."
+msgstr "Introduce tu clave API de Blockfrost para verificar transacciones en Preview."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:241
 #: paymentGateway/cardano/class-sargapay-gateway.php:451
@@ -799,27 +796,27 @@ msgid "Select the max number of hours to wait for payments"
 msgstr "Selecciona el número máximo de horas de espera para los pagos"
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:282
-msgid "Error: You require a Master Public Key to generate  payment addresses."
+msgid "Error: You require a Master Public Key to generate payment addresses."
 msgstr "Error: necesitas una clave pública maestra para generar direcciones de pago."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:286
-msgid "Error: Invalid Character in Public Key."
+msgid "Error: Invalid character in Public Key."
 msgstr "Error: carácter no válido en la clave pública."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:291
-msgid "Error: Invalid Character in BLOCKFROST API KEY for MAINNET."
+msgid "Error: Invalid character in Blockfrost API key for Mainnet."
 msgstr "Error: carácter no válido en la clave API de Blockfrost para Mainnet."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:295
-msgid "Error: You need a BLOCKFROST API KEY for MAINNET to validate transactions."
+msgid "Error: You need a Blockfrost API key for Mainnet to validate transactions."
 msgstr "Error: necesitas una clave API de Blockfrost para Mainnet para validar transacciones."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:301
-msgid "Error: Invalid Character in BLOCKFROST API KEY for Preview."
+msgid "Error: Invalid character in Blockfrost API key for Preview."
 msgstr "Error: carácter no válido en la clave API de Blockfrost para Preview."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:305
-msgid "Error: You need a BLOCKFROST API KEY for Preview to validate transactions."
+msgid "Error: You need a Blockfrost API key for Preview to validate transactions."
 msgstr "Error: necesitas una clave API de Blockfrost para Preview para validar transacciones."
 
 #: paymentGateway/cardano/class-sargapay-gateway.php:326
@@ -859,7 +856,7 @@ msgid "Payment error: "
 msgstr "Error de pago: "
 
 #: paymentGateway/cardano/class-sargapay-generateQR.php:110
-#: paymentGateway/cardano/functions/sargapay-send-email.php:176
+#: paymentGateway/cardano/functions/sargapay-send-email.php:179
 msgid "Cardano Payment QR Code"
 msgstr "Código QR de pago de Cardano"
 
@@ -885,8 +882,9 @@ msgid "Transaction submission failed."
 msgstr "No se pudo enviar la transacción."
 
 #: paymentGateway/cardano/functions/sargapay-cancel-order.php:38
-msgid "ERROR PLEASE CONTACT THE ADMIN TO PROCEED WITH THE ORDER"
-msgstr "ERROR: PONTE EN CONTACTO CON EL ADMINISTRADOR PARA CONTINUAR CON EL PEDIDO"
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:69
+msgid "Unable to load payment details for this order. Please contact the store administrator."
+msgstr "No se pudieron cargar los datos de pago de este pedido. Ponte en contacto con el administrador de la tienda."
 
 #: paymentGateway/cardano/functions/sargapay-cancel-order.php:55
 #: paymentGateway/cardano/functions/sargapay-thank-you-page.php:83
@@ -894,13 +892,13 @@ msgid "Building Transaction..."
 msgstr "Construyendo transacción…"
 
 #: paymentGateway/cardano/functions/sargapay-cancel-order.php:60
-#: paymentGateway/cardano/functions/sargapay-send-email.php:128
+#: paymentGateway/cardano/functions/sargapay-send-email.php:130
 #: paymentGateway/cardano/functions/sargapay-thank-you-page.php:92
 msgid "Cardano ADA"
 msgstr "Cardano ADA"
 
 #: paymentGateway/cardano/functions/sargapay-cancel-order.php:62
-#: paymentGateway/cardano/functions/sargapay-send-email.php:131
+#: paymentGateway/cardano/functions/sargapay-send-email.php:133
 #: paymentGateway/cardano/functions/sargapay-thank-you-page.php:94
 msgid "Testnet (Preview)"
 msgstr "Testnet (Preview)"
@@ -945,10 +943,11 @@ msgid "Database error"
 msgstr "Error de base de datos"
 
 #: paymentGateway/cardano/functions/sargapay-save-address.php:87
-msgid "Error no request sent :("
-msgstr "Error: no se envió ninguna solicitud"
+msgid "Error: No addresses were provided in the request."
+msgstr "Error: no se proporcionaron direcciones en la solicitud."
 
-#: paymentGateway/cardano/functions/sargapay-save-address.php:118
+#. translators: %d: number of Cardano addresses generated and saved
+#: paymentGateway/cardano/functions/sargapay-save-address.php:119
 #, php-format
 msgid "%d address(es) generated and saved in database."
 msgstr "%d dirección(es) generada(s) y guardada(s) en la base de datos."
@@ -974,8 +973,9 @@ msgstr "Importe a pagar:"
 msgid "Payment Address:"
 msgstr "Dirección de pago:"
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:70
-#: paymentGateway/cardano/functions/sargapay-send-email.php:111
+#. translators: %d: number of hours before the order expires
+#: paymentGateway/cardano/functions/sargapay-send-email.php:71
+#: paymentGateway/cardano/functions/sargapay-send-email.php:113
 #, php-format
 msgctxt "Number of Hours"
 msgid "Please send payment within %d hour before your order expires automatically."
@@ -983,44 +983,47 @@ msgid_plural "Please send payment within %d hours before your order expires auto
 msgstr[0] "Envía el pago en un plazo de %d hora antes de que tu pedido caduque automáticamente."
 msgstr[1] "Envía el pago en un plazo de %d horas antes de que tu pedido caduque automáticamente."
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:139
+#. translators: %d: WooCommerce order ID
+#: paymentGateway/cardano/functions/sargapay-send-email.php:142
 #, php-format
 msgid "Complete your Cardano payment for Order #%d"
 msgstr "Completa tu pago con Cardano para el pedido #%d"
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:153
+#: paymentGateway/cardano/functions/sargapay-send-email.php:156
 msgid "Exact Amount Due"
 msgstr "Importe exacto a pagar"
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:163
+#: paymentGateway/cardano/functions/sargapay-send-email.php:166
 msgid "Testnet Payment Address"
 msgstr "Dirección de pago de pruebas (Testnet)"
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:182
+#: paymentGateway/cardano/functions/sargapay-send-email.php:185
 msgid "Scan with any Cardano mobile wallet to pay"
 msgstr "Escanea con cualquier cartera móvil de Cardano para pagar"
 
-#. translators: %s: link to customer orders page
-#: paymentGateway/cardano/functions/sargapay-send-email.php:193
+#. translators: 1: URL to customer orders page, 2: accent hex color
+#: paymentGateway/cardano/functions/sargapay-send-email.php:196
 #, php-format
-msgid "You can verify this payment address and live order status anytime in <a href=\"%s\" style=\"color:%s;text-decoration:underline;\">My Account &rarr; Orders</a>."
-msgstr "Puedes verificar esta dirección de pago y el estado en vivo de tu pedido en cualquier momento en <a href=\"%s\" style=\"color:%s;text-decoration:underline;\">Mi cuenta &rarr; Pedidos</a>."
+msgid "You can verify this payment address and live order status anytime in <a href=\"%1$s\" style=\"color:%2$s;text-decoration:underline;\">My Account &rarr; Orders</a>."
+msgstr "Puedes verificar esta dirección de pago y el estado del pedido en vivo en cualquier momento en <a href=\"%1$s\" style=\"color:%2$s;text-decoration:underline;\">Mi cuenta &rarr; Pedidos</a>."
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:200
+#: paymentGateway/cardano/functions/sargapay-send-email.php:203
 msgid "You can verify this payment address and order status anytime in your account orders page."
 msgstr "Puedes verificar esta dirección de pago y el estado de tu pedido en cualquier momento en la página de pedidos de tu cuenta."
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:256
+#. translators: %s: store name
+#: paymentGateway/cardano/functions/sargapay-send-email.php:261
 #, php-format
 msgid "Cardano Payment Instructions — %s"
 msgstr "Instrucciones de pago con Cardano — %s"
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:258
+#. translators: %d: WooCommerce order ID
+#: paymentGateway/cardano/functions/sargapay-send-email.php:267
 #, php-format
 msgid "Payment Instructions for Order #%d"
 msgstr "Instrucciones de pago para el pedido #%d"
 
-#: paymentGateway/cardano/functions/sargapay-send-email.php:259
+#: paymentGateway/cardano/functions/sargapay-send-email.php:270
 msgid "Cardano Payment Instructions"
 msgstr "Instrucciones de pago con Cardano"
 
@@ -1028,11 +1031,8 @@ msgstr "Instrucciones de pago con Cardano"
 msgid "Settings"
 msgstr "Ajustes"
 
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:69
-msgid "ERROR PLEASE CONTACT ADMIN TO PROCEED WITH THE ORDER"
-msgstr "ERROR: PONTE EN CONTACTO CON EL ADMINISTRADOR PARA CONTINUAR CON EL PEDIDO"
-
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:144
+#. translators: %d: number of hours before the order expires
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:145
 #, php-format
 msgctxt "Number of Hours"
 msgid "Please send payment within %d hour before the order expires automatically."
@@ -1040,10 +1040,11 @@ msgid_plural "Please send payment within %d hours before the order expires autom
 msgstr[0] "Envía el pago en un plazo de %d hora antes de que el pedido caduque automáticamente."
 msgstr[1] "Envía el pago en un plazo de %d horas antes de que el pedido caduque automáticamente."
 
-#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:166
+#. translators: 1: WooCommerce order ID, 2: store name
+#: paymentGateway/cardano/functions/sargapay-thank-you-page.php:168
 #, php-format
-msgid "Cardano Payment Instructions for Order #%d — %s"
-msgstr "Instrucciones de pago con Cardano para el pedido #%d — %s"
+msgid "Cardano Payment Instructions for Order #%1$d — %2$s"
+msgstr "Instrucciones de pago en Cardano para el pedido #%1$d — %2$s"
 
 #: public/class-sargapay-public.php:132
 msgid "No Cardano wallet extensions detected. Install Lace, Eternl, Vespr, Typhon, or Yoroi — or send manually using the address above."
