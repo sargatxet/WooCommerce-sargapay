@@ -815,28 +815,6 @@
     }
 }
 
-@media (max-width: 782px) {
-    .sp-topbar {
-        top: 46px;
-    }
-    .sp-topbar-inner,
-    .sp-container {
-        padding-left: var(--sp-4);
-        padding-right: var(--sp-4);
-    }
-    .sp-alert-warn {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .sp-pool-banner {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .sp-pool-banner-actions {
-        width: 100%;
-    }
-}
-
 /* Sargatxet Staking Pool Banner */
 .sp-pool-banner {
     margin: 0 0 var(--sp-5) 0;
@@ -896,4 +874,46 @@
 
 .sp-pool-banner-actions a.sp-btn {
     text-decoration: none;
+}
+
+@media (max-width: 782px) {
+    .sp-topbar {
+        top: 46px;
+    }
+    .sp-topbar-inner {
+        flex-wrap: wrap;
+        gap: var(--sp-3);
+        padding-left: var(--sp-4);
+        padding-right: var(--sp-4);
+    }
+    .sp-container {
+        padding-left: var(--sp-4);
+        padding-right: var(--sp-4);
+    }
+    .sp-alert-warn {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .sp-pool-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--sp-3);
+    }
+    .sp-pool-banner-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .sp-orders-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .sp-orders-toolbar .sp-input,
+    .wp-core-ui .sp-admin .sp-orders-toolbar select.sp-select {
+        width: 100%;
+        max-width: none;
+    }
+    .sp-table th,
+    .sp-table td {
+        white-space: nowrap;
+    }
 }
