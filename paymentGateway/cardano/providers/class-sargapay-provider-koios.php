@@ -164,19 +164,30 @@ class Sargapay_Provider_Koios implements Sargapay_Blockchain_Provider
             return $result;
         }
 
-        return $this->evaluate_tx_info($info_res['body'], $payment_address, $payment_amount, $order_created_ts);
+        $tip_res    = $this->request('GET', 'tip');
+        $tip_height = null;
+        if ($tip_res['code'] === 200 && is_array($tip_res['body']) && !empty($tip_res['body'][0])) {
+            if (isset($tip_res['body'][0]->block_height)) {
+                $tip_height = (int) $tip_res['body'][0]->block_height;
+            } elseif (isset($tip_res['body'][0]->block_no)) {
+                $tip_height = (int) $tip_res['body'][0]->block_no;
+            }
+        }
+
+        return $this->evaluate_tx_info($info_res['body'], $payment_address, $payment_amount, $order_created_ts, $tip_height);
     }
 
     /**
      * Pure evaluation helper (unit-testable without network calls).
      *
-     * @param array  $tx_infos
-     * @param string $payment_address
-     * @param float  $payment_amount
-     * @param int    $order_created_ts
+     * @param array    $tx_infos
+     * @param string   $payment_address
+     * @param float    $payment_amount
+     * @param int      $order_created_ts
+     * @param int|null $tip_height Current chain tip block height from Koios /tip.
      * @return stdClass
      */
-    public function evaluate_tx_info(array $tx_infos, $payment_address, $payment_amount, $order_created_ts)
+    public function evaluate_tx_info(array $tx_infos, $payment_address, $payment_amount, $order_created_ts, $tip_height = null)
     {
         $result                = new stdClass();
         $result->error         = 0;
@@ -219,7 +230,13 @@ class Sargapay_Provider_Koios implements Sargapay_Blockchain_Provider
 
             if ($tx_lovelace > 0) {
                 $accumulated_lovelace += $tx_lovelace;
-                $tx_confs = isset($tx->num_confirmations) ? (int) $tx->num_confirmations : 0;
+                if (isset($tx->num_confirmations)) {
+                    $tx_confs = (int) $tx->num_confirmations;
+                } elseif ($tip_height !== null && isset($tx->block_height) && (int) $tx->block_height > 0) {
+                    $tx_confs = max(1, (int) $tip_height - (int) $tx->block_height + 1);
+                } else {
+                    $tx_confs = 0;
+                }
                 if ($min_confirmations === null || $tx_confs < $min_confirmations) {
                     $min_confirmations = $tx_confs;
                 }

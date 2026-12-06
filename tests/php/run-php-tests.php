@@ -174,5 +174,15 @@ $tx_old = json_decode(json_encode([[
 $res_old = $koios_main->evaluate_tx_info($tx_old, $pay_addr, 15.5, $order_ts);
 assert_equals(0, $res_old->confirmations, 'Transaction older than order timestamp is ignored');
 
+// Test 3f: Real Koios v1 tx_info payload (block_height without num_confirmations)
+$tx_v1_height = json_decode(json_encode([[
+    'tx_timestamp' => $order_ts + 45,
+    'block_height' => 4931774,
+    'inputs'       => [['payment_addr' => ['bech32' => 'addr_test1q_customer']]],
+    'outputs'      => [['payment_addr' => ['bech32' => $pay_addr], 'value' => '10000000']],
+]]));
+$res_height = $koios_main->evaluate_tx_info($tx_v1_height, $pay_addr, 10.0, $order_ts, 4931781);
+assert_equals(8, $res_height->confirmations, 'Koios v1 block_height calculates confirmations from tip height');
+
 echo "\nPHP Tests Summary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
