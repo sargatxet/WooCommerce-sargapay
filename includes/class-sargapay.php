@@ -268,6 +268,11 @@ class Sargapay
 		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_public_resources');
 		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'load_gen_address');
 
+		// Nonce-protected REST proxy for CIP-30 light wallets (keeps provider keys server-side)
+		require_once SARGAPAY_PATH . 'paymentGateway/cardano/class-sargapay-rest-tx.php';
+		$rest_tx = new Sargapay_REST_Tx();
+		$this->loader->add_action('rest_api_init', $rest_tx, 'register_routes');
+
 		// Woocommerce Mail QR and Payment Address
 		require_once SARGAPAY_PATH . 'paymentGateway/cardano/functions/sargapay-send-email.php';
 		add_action('woocommerce_email_before_order_table', 'sargapay_add_content_wc_order_email', 20, 4);

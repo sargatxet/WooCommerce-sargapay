@@ -10,7 +10,9 @@
         "npm": "^10.5.0"
     },
     "scripts": {
-        "build": "wp-scripts build src/settings.js --output-path=build/admin",
+        "build": "npm run build:admin && npm run build:wallets",
+        "build:admin": "wp-scripts build src/settings.js --output-path=build/admin",
+        "build:wallets": "wp-scripts build src/frontend/wallets.js --output-path=build/frontend",
         "format": "wp-scripts format",
         "lint:css": "wp-scripts lint-style",
         "lint:js": "wp-scripts lint-js",
@@ -18,6 +20,7 @@
         "packages-update": "wp-scripts packages-update",
         "start-block": "wp-scripts start",
         "build-block": "wp-scripts build && npm run i18n:build",
+        "test": "node tests/run-tests.mjs",
         "i18n": "npm run i18n:build",
         "i18n:build": "npm run i18n:pot && ./bin/build_i18n.sh",
         "i18n:pot": "php -d xdebug.max_nesting_level=512 $(which wp) i18n make-pot --exclude=\"node_modules/,languages/,assets/\" --headers='{\"Report-Msgid-Bugs-To\":\"https://woocommerce.com/my-account/create-a-ticket/\", \"language-team\":\"LANGUAGE <EMAIL@ADDRESS>\"}' . languages/woocommerce-gateway-dummy.pot",
@@ -28,6 +31,7 @@
         "@types/wordpress__components": "^23.8.0",
         "@woocommerce/dependency-extraction-webpack-plugin": "^4.0.0",
         "@wordpress/scripts": "^30.19.0",
+        "ajv": "^8.20.0",
         "cross-env": "^7.0.3"
     },
     "dependencies": {
@@ -35,6 +39,7 @@
         "@emotion/styled": "^11.10.5",
         "@mui/material": "^5.10.13",
         "@mui/x-data-grid": "^5.17.11",
+        "@stricahq/typhonjs": "^4.0.0",
         "@wordpress/components": "^27.5.0",
         "@wordpress/url": "^3.58.0",
         "autoprefixer": "^10.4.7",

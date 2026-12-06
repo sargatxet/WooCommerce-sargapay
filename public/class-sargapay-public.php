@@ -92,61 +92,58 @@ class Sargapay_Public
 		}
 	}
 
-	// Load JS to Gen Cardano Address when a loged in user visit the site
+	// Enqueue lightweight CIP-30 wallet script ONLY on Order Received and My Account order pages
 	public function load_gen_address()
 	{
-		wp_print_script_tag(
-			array(
-				'id' => 'wp_gen_address',
-				'src' => esc_url(SARGAPAY_URL . 'paymentGateway/cardano/assets/js/main_index.js'),
-				'defer' => true,
-				'type' => 'module'
-			)
+		$is_order_received = (function_exists('is_checkout') && is_checkout() && function_exists('is_wc_endpoint_url') && !empty(is_wc_endpoint_url('order-received')));
+		$is_account        = (function_exists('is_account_page') && is_account_page());
+
+		if (!$is_order_received && !$is_account) {
+			return;
+		}
+
+		$gateways   = function_exists('WC') && WC()->payment_gateways ? WC()->payment_gateways->payment_gateways() : array();
+		$gateway    = isset($gateways['sargapay_cardano']) ? $gateways['sargapay_cardano'] : null;
+		$is_testnet = ($gateway && $gateway->testmode) ? 1 : 0;
+		$network    = $is_testnet === 1 ? 0 : 1; // 1 = Mainnet, 0 = Preview Testnet
+
+		$asset_file = SARGAPAY_PATH . 'build/frontend/wallets.asset.php';
+		$deps       = array();
+		$ver        = $this->version;
+		if (file_exists($asset_file)) {
+			$asset = require $asset_file;
+			$deps  = isset($asset['dependencies']) ? $asset['dependencies'] : array();
+			$ver   = isset($asset['version']) ? $asset['version'] : $this->version;
+		}
+
+		wp_enqueue_script(
+			'sargapay-frontend-wallets',
+			SARGAPAY_URL . 'build/frontend/wallets.js',
+			$deps,
+			$ver,
+			true
 		);
 
-		include_once(ABSPATH . 'wp-includes/pluggable.php');
-		if (is_user_logged_in()) {
+		wp_localize_script('sargapay-frontend-wallets', 'sargapayWalletsConfig', array(
+			'rest_url'      => esc_url_raw(rest_url('sargapay/v1/')),
+			'nonce'         => wp_create_nonce('wp_rest'),
+			'network'       => $network,
+			'i18n'          => array(
+				'noWallet'      => esc_html__('No Cardano wallet extensions detected. Install Lace, Eternl, Vespr, Typhon, or Yoroi — or send manually using the address above.', 'sargapay'),
+				'unknownError'  => esc_html__('Something went wrong while building the transaction.', 'sargapay'),
+				'paid'          => esc_html__('Payment Submitted!', 'sargapay'),
+				'wrongNetwork'  => esc_html__('Wrong network selected in your wallet. Please switch to the required Cardano network and try again.', 'sargapay'),
+				'copied'        => esc_html__('Copied!', 'sargapay'),
+				'building'      => esc_html__('Building transaction...', 'sargapay'),
+				'signing'       => esc_html__('Waiting for wallet signature...', 'sargapay'),
+				'submitting'    => esc_html__('Submitting transaction...', 'sargapay'),
+				'viewExplorer'  => esc_html__('View on Explorer', 'sargapay'),
+				'payWith'       => esc_html__('Pay with', 'sargapay'),
+			),
+		));
 
-			wp_localize_script('jquery', 'wp_ajax_sargapay_save_address', array(
-				'ajax_url' => admin_url('admin-ajax.php')
-			));
-			wp_localize_script('jquery', 'wp_ajax_sargapay_get_settings_vars', array(
-				'ajax_url' => admin_url('admin-ajax.php'),
-				'noWallet_txt' => esc_html(__('Cardano Wallet Not Found!', "sargapay")),
-				'unknown_txt' => esc_html(__('Something Went Wrong!', 'sargapay')),
-				'paid_txt' => esc_html(__('Paid', 'sargapay')),
-				'is_user_logged_in' => is_user_logged_in(),
-				'error_wrong_network_txt' => esc_html(__('Wrong Network, Please Select the Correct Network', 'sargapay'))
-			));
-		} else {
-			wp_localize_script('jquery', 'wp_ajax_nopriv_sargapay_save_address', array(
-				'ajax_url' => admin_url('admin-ajax.php')
-			));
-			wp_localize_script('jquery', 'wp_ajax_nopriv_sargapay_get_settings_vars', array(
-				'ajax_url' => admin_url('admin-ajax.php'),
-				'noWallet_txt' => esc_html(__('Cardano Wallet Not Found!', "sargapay")),
-				'unknown_txt' => esc_html(__('Something Went Wrong!', 'sargapay')),
-				'paid_txt' => esc_html(__('Paid', 'sargapay')),
-				'is_user_logged_in' => is_user_logged_in(),
-				'error_wrong_network_txt' => esc_html(__('Wrong Network, Please Select the Correct Network', 'sargapay'))
-			));
-		}
-
-		if ((is_checkout() && !empty(is_wc_endpoint_url('order-received'))) || is_account_page()) {
-			wp_print_script_tag(
-				array(
-					'id' => 'wp_sarga_hot_wallets',
-					'src' => esc_url(SARGAPAY_URL . 'paymentGateway/cardano/assets/js/hotWallets.js'),
-					'defer' => true,
-					'type' => 'module'
-				)
-			);
-
-			wp_enqueue_script('wp_sarga_alerts', SARGAPAY_URL . 'paymentGateway/cardano/assets/js/sweetalert2.all.min.js', array('jquery'));
-		}
-
-		if (is_account_page()) {
-			wp_enqueue_script('wp_sarga_countDown',  SARGAPAY_URL . 'paymentGateway/cardano/assets/js/countDown.js', array('jquery'), $this->version);
+		if ($is_account) {
+			wp_enqueue_script('wp_sarga_countDown', SARGAPAY_URL . 'paymentGateway/cardano/assets/js/countDown.js', array('jquery'), $this->version, true);
 		}
 	}
 }
