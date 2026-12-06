@@ -1,5 +1,0 @@
-export { default as General } from './general'
-export { default as Advanced } from './advanced'
-export { default as Keys } from './Keys'
-export { default as Orders } from './orders'
-export { default as Appearance } from './Appearance'

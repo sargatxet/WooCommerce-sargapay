@@ -75,91 +75,74 @@ class Sargapay_Admin
     }
 
     /**
-     * Add Root Div For React.
+     * Render the PHP + Alpine.js Admin Dashboard.
      *
      * @since    1.0.0
      */
     public function add_setting_root_div()
     {
-        echo '<div id="' . $this->plugin_name . '"></div>';
+        require SARGAPAY_PATH . 'admin/partials/sargapay-admin-display.php';
     }
 
     /**
-     * Register the CSS/JavaScript Resources for the admin area.
-     *
-     * Use Condition to Load it Only When it is Necessary
+     * Register and enqueue CSS/JS resources for the admin area (scoped strictly to SargaPay screens).
      *
      * @since    1.0.0
      */
     public function enqueue_resources()
     {
-
-        /**
-         * This function is provided for demonstration purposes only.
-         *
-         * An instance of this class should be passed to the run() function
-         * defined in Wp_React_Plugin_Boilerplate_Loader as all of the hooks are defined
-         * in that particular class.
-         *
-         * The Wp_React_Plugin_Boilerplate_Loader will then create the relationship
-         * between the defined hooks and the functions defined in this
-         * class.
-         */
-
         $screen              = get_current_screen();
         $admin_scripts_bases = array('toplevel_page_' . $this->plugin_name);
-        if (!(isset($screen->base) && in_array($screen->base, $admin_scripts_bases)) && !str_contains($screen->base, "woocommerce_page_wc-settings")) {
+        if (!(isset($screen->base) && in_array($screen->base, $admin_scripts_bases, true)) && !(isset($screen->base) && str_contains($screen->base, 'woocommerce_page_wc-settings'))) {
             return;
         }
 
-        wp_enqueue_style('at-grid', SARGAPAY_URL . 'assets/library/at-grid/at-grid.min.css', array(), $this->version);
+        wp_enqueue_style(
+            $this->plugin_name . '-admin',
+            SARGAPAY_URL . 'admin/assets/css/sargapay-admin.css',
+            array(),
+            $this->version
+        );
 
-        $at_grid_css_var = "
-            :root{
-                --at-container-sm: 540px;
-                --at-container-md: 720px;
-                --at-container-lg: 960px;
-                --at-container-xl: 1140px;
-                --at-gutter:15px;
-            }
-        ";
-        wp_add_inline_style('at-grid', $at_grid_css_var);
+        wp_enqueue_script(
+            $this->plugin_name . '-admin',
+            SARGAPAY_URL . 'admin/assets/js/sargapay-admin.js',
+            array(),
+            $this->version,
+            true
+        );
 
-        $version = $this->version;
-        
-        wp_enqueue_script($this->plugin_name);
-        wp_enqueue_style($this->plugin_name, SARGAPAY_URL . 'build/admin/style-settings.css', array('wp-components'), $version);
+        wp_localize_script($this->plugin_name . '-admin', 'sargapayAdminConfig', array(
+            'rest_url' => esc_url_raw(rest_url('sargapay/v1/')),
+            'nonce'    => wp_create_nonce('wp_rest'),
+            'settings' => $this->get_admin_settings(),
+            'i18n'     => array(
+                'saved' => __('Settings saved successfully.', 'sargapay'),
+            ),
+        ));
 
-        $localize = array(
-            'version' => $this->version,
-            'root_id' => $this->plugin_name,
-        );        
-        wp_localize_script($this->plugin_name, 'wpSargapayPluginBuild', $localize);
+        wp_enqueue_script(
+            $this->plugin_name . '-alpine',
+            SARGAPAY_URL . 'admin/assets/js/alpine.min.js',
+            array($this->plugin_name . '-admin'),
+            '3.14.9',
+            true
+        );
+
         wp_localize_script('jquery', 'wp_ajax_sargapay_save_address', array(
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce'    => wp_create_nonce('sargapay_admin_nonce'),
         ));
     }
 
-    public function register_admin_resources(){
-         /*Scripts dependency files*/
-         $deps_file = SARGAPAY_PATH . 'build/admin/settings.asset.php';
-
-         /*Fallback dependency array*/
-         $dependency = [];
-         $version = $this->version;
- 
-         /*Set dependency and version*/
-         if (file_exists($deps_file)) {
-             $deps_file  = require($deps_file);
-             $dependency = $deps_file['dependencies'];
-             $version    = $deps_file['version'];
-         }
-         wp_register_script($this->plugin_name, SARGAPAY_URL . 'build/admin/settings.js', $dependency, $version, false);
+    public function register_admin_resources()
+    {
+        // Admin assets are registered/enqueued on demand in enqueue_resources().
     }
 
-    public function add_translation_json(){
-        wp_set_script_translations($this->plugin_name, $this->plugin_name, plugin_dir_path( dirname(__FILE__) ) . 'languages/');
+    public function add_translation_json()
+    {
+        // PHP partials use native WordPress gettext (__ / esc_html__).
     }
 
     public function check_permission()

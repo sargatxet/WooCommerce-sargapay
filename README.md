@@ -25,11 +25,13 @@ Open-source, non-custodial Cardano (ADA) payment gateway for WooCommerce. Genera
 
 ## Development & Building from Source
 
+The Admin Dashboard is built with **server-rendered PHP partials + self-hosted Alpine.js + plain CSS** (zero build step required to edit the admin UI). Only the lightweight 73 KiB zero-WASM frontend wallet script uses webpack:
+
 ```bash
 # 1. Install dependencies
 npm install --legacy-peer-deps
 
-# 2. Build both Admin React panel (build/admin) and Zero-WASM Frontend Wallets (build/frontend)
+# 2. Build Zero-WASM Frontend Wallets bundle (build/frontend/wallets.js)
 npm run build
 
 # 3. Build WooCommerce Checkout Blocks bundle (optional)
@@ -68,7 +70,10 @@ npm test
 ## Project Structure
 
 ```text
-├── admin/                          # WP Admin hooks, REST settings API, migration notice
+├── admin/
+│   ├── assets/                     # Plain CSS design tokens + self-hosted Alpine.js + admin controller
+│   ├── partials/                   # Server-rendered PHP admin views (General, Keys, Appearance, Advanced, Orders)
+│   └── class-sargapay-admin.php    # WP Admin hooks, REST settings API, migration notice
 ├── includes/                       # Plugin core, loader, WooCommerce Blocks integration
 ├── paymentGateway/cardano/
 │   ├── providers/                  # Pluggable blockchain providers (Koios, Blockfrost/Custom URL)
@@ -78,9 +83,7 @@ npm test
 │   ├── class-sargapay-gateway.php          # WooCommerce WC_Payment_Gateway
 │   └── class-sargapay-rest-tx.php          # Nonce-protected REST proxy for CIP-30 wallets
 ├── public/                         # Scoped public asset enqueuing
-├── src/
-│   ├── admin/settings/             # React Admin Panel (General, Provider & Keys, Appearance, Advanced, Orders)
-│   └── frontend/wallets.js         # Zero-WASM @stricahq/typhonjs CIP-30 wallet integration
+├── src/frontend/wallets.js         # Zero-WASM @stricahq/typhonjs CIP-30 wallet integration
 └── tests/                          # Automated PHP & Node test suite
 ```
 

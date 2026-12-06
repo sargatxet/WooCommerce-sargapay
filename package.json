@@ -10,14 +10,11 @@
         "npm": "^10.5.0"
     },
     "scripts": {
-        "build": "npm run build:admin && npm run build:wallets",
-        "build:admin": "wp-scripts build src/settings.js --output-path=build/admin",
+        "build": "wp-scripts build src/frontend/wallets.js --output-path=build/frontend",
         "build:wallets": "wp-scripts build src/frontend/wallets.js --output-path=build/frontend",
         "format": "wp-scripts format",
         "lint:css": "wp-scripts lint-style",
         "lint:js": "wp-scripts lint-js",
-        "start": "wp-scripts start src/settings.js --output-path=build/admin",
-        "packages-update": "wp-scripts packages-update",
         "start-block": "wp-scripts start",
         "build-block": "wp-scripts build && npm run i18n:build",
         "test": "node tests/run-tests.mjs",
@@ -28,25 +25,13 @@
         "check-engines": "wp-scripts check-engines"
     },
     "devDependencies": {
-        "@types/wordpress__components": "^23.8.0",
         "@woocommerce/dependency-extraction-webpack-plugin": "^4.0.0",
         "@wordpress/scripts": "^30.19.0",
         "ajv": "^8.20.0",
         "cross-env": "^7.0.3"
     },
     "dependencies": {
-        "@emotion/react": "^11.10.5",
-        "@emotion/styled": "^11.10.5",
-        "@mui/material": "^5.10.13",
-        "@mui/x-data-grid": "^5.17.11",
-        "@stricahq/typhonjs": "^4.0.0",
-        "@wordpress/components": "^27.5.0",
-        "@wordpress/url": "^3.58.0",
-        "autoprefixer": "^10.4.7",
-        "bech32": "^2.0.0",
-        "lodash": "^4.17.21",
-        "lucid-cardano": "^0.6.6",
-        "react-router-dom": "^6.3.0"
+        "@stricahq/typhonjs": "^4.0.0"
     },
     "browserslist": [
         "last 2 Chrome versions",

@@ -269,10 +269,7 @@ class Sargapay_Cardano_Gateway extends WC_Payment_Gateway
     {
         global $hide_save_button;
         $hide_save_button = true;
-?>
-        <div id='sargapay'></div>
-        <?php
-
+        require SARGAPAY_PATH . 'admin/partials/sargapay-admin-display.php';
     }
 
 
