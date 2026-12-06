@@ -66,11 +66,12 @@ class Sargapay_Admin
     {
 
         add_menu_page(
-            esc_html__('Sargapay', 'sargapay'),
-            esc_html__('Sargapay', 'sargapay'),
+            esc_html__('SargaPay', 'sargapay'),
+            esc_html__('SargaPay', 'sargapay'),
             'manage_options',
             $this->plugin_name,
-            array($this, 'add_setting_root_div')
+            array($this, 'add_setting_root_div'),
+            'dashicons-money-alt'
         );
     }
 

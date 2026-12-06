@@ -7,5 +7,5 @@ return array(
         'wp-html-entities',
         'wp-i18n',
     ),
-    'version' => defined('SARGAPAY_VERSION') ? SARGAPAY_VERSION : '2.2.2',
+    'version' => defined('SARGAPAY_VERSION') ? SARGAPAY_VERSION : '3.0.0',
 );

@@ -13,26 +13,30 @@
  * @package           sargapay
  *
  * @wordpress-plugin
- * Plugin Name:       Sargapay
+ * Plugin Name:       SargaPay
  * Plugin URI:        https://sargatxet.cloud/sargapay-cardano/
- * Description:       WordPress payment gateway for crypto.
- * Version:           2.2.2
+ * Description:       Accept Cardano (ADA) payments directly in your store with decentralized Koios verification, pure-PHP address derivation, and zero-WASM CIP-30 browser wallets.
+ * Version:           3.0.0
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
+ * Requires Plugins:  woocommerce
+ * WC requires at least: 7.0
+ * WC tested up to:   11.3
  * Author:            Sargatxet
  * Author URI:        https://sargatxet.cloud/
- * License: GPLv2 or later
- * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       sargapay
  * Domain Path:       /languages/
- * Requires PHP: 	  7.4
  */
 
 /*
-    SargaPay. Cardano gateway plug-in for Woocommerce. 
+    SargaPay — Cardano (ADA) Payment Gateway.
     Copyright (C) 2021  Sargatxet Pools
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
+    the Free Software Foundation, either version 2 of the License, or
     (at your option) any later version.
 
     This program is distributed in the hope that it will be useful,
@@ -41,7 +45,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    along with this program.  If not, see <https://www.gnu.org/licenses/gpl-2.0.html>.
 */
 
 
@@ -58,7 +62,7 @@ if (!defined('WPINC')) {
 
 define('SARGAPAY_PATH', plugin_dir_path(__FILE__));
 define('SARGAPAY_URL', plugin_dir_url(__FILE__));
-define('SARGAPAY_VERSION', '2.2.2');
+define('SARGAPAY_VERSION', '3.0.0');
 
 add_filter('cron_schedules', 'sargapay_cron_hook');
 add_action('sargapay_cron_hook', 'sargapay_check_confirmations_cardano');
@@ -70,12 +74,12 @@ add_action('plugins_loaded', 'sargapay_load_plugin_textdomain');
  */
 function sargapay_activate()
 {
-    // Check if woocommerce is active.
+    // Check if WooCommerce is active.
     if (!class_exists('WC_Payment_Gateway')) {
-        die(__('Plugin NOT activated: WooCommerce is required', 'sargapay'));
+        wp_die(esc_html__('Plugin NOT activated: WooCommerce is required.', 'sargapay'));
     }
-    if (PHP_VERSION_ID <= 70399) {
-        die(__('Plugin NOT activated: Minimum PHP version required is 7.4', 'sargapay'));
+    if (PHP_VERSION_ID < 70400) {
+        wp_die(esc_html__('Plugin NOT activated: Minimum PHP version required is 7.4.', 'sargapay'));
     }
     require_once SARGAPAY_PATH . 'includes/class-sargapay-activator.php';
     Sargapay_Activator::activate();
