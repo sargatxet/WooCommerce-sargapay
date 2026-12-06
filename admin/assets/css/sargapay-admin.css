@@ -398,8 +398,10 @@
 
 .sp-input,
 .sp-select,
+.wp-core-ui .sp-admin select.sp-select,
 .sp-textarea {
     width: 100%;
+    max-width: none;
     min-height: 40px;
     padding: 8px 12px;
     font-family: inherit;

@@ -75,6 +75,8 @@ function sargapay_thank_you_text($thank_you_title, $order)
     $is_testnet      = (bool) $query_address[0]->testnet;
     $qr              = Sargapay_GenerateQR::getInstance();
     $theme_attrs     = sargapay_get_card_theme_attrs($gateway);
+
+    ob_start();
     ?>
     <div id="loader-container">
         <div class="lds-ellipsis"><div></div><div></div><div></div><div></div></div>
@@ -150,6 +152,8 @@ function sargapay_thank_you_text($thank_you_title, $order)
         <?php endif; ?>
     </div>
     <?php
+    $card_html = ob_get_clean();
+
     // Send payment instructions email
     $url_img      = $qr->QR_URL($payment_address);
     $email        = $order->get_billing_email();
@@ -160,5 +164,5 @@ function sargapay_thank_you_text($thank_you_title, $order)
     require_once SARGAPAY_PATH . 'paymentGateway/cardano/functions/sargapay-send-email.php';
     sargapay_send_email_woocommerce_style($email, $subject, $testnet_bool, $total_ada, $payment_address, $url_img, $file_name);
 
-    return $thank_you_title;
+    return $thank_you_title . $card_html;
 }
