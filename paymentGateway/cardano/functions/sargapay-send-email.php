@@ -1,6 +1,6 @@
 <?php
 /*
-    SargaPay. Cardano gateway plug-in for Woocommerce. 
+    SargaPay. Cardano gateway plug-in for Woocommerce.
     Copyright (C) 2021  Sargatxet Pools
 
     This program is free software: you can redistribute it and/or modify
@@ -19,111 +19,278 @@
 
 // If this file is called directly, abort.
 if (!defined('WPINC')) {
-  die;
+    die;
 }
 
+/**
+ * Include Cardano payment details directly inside WooCommerce's built-in "Order On-Hold" email.
+ */
 function sargapay_add_content_wc_order_email($order, $sent_to_admin, $plain_text, $email)
 {
-  if ($email->id == 'customer_on_hold_order') {
-    if ($order->get_payment_method() === "sargapay_cardano") {
-      if ($plain_text === false) {
-        echo "<p>." . esc_html(__('Instructions for payment will be send soon!', 'sargapay')) . "</p>";
-      } else {
-        echo esc_html(__("Instructions for payment will be send soon!\n", 'sargapay'));
-      }
+    if (!isset($email->id) || $email->id !== 'customer_on_hold_order') {
+        return;
     }
-  }
+    if (!$order || $order->get_payment_method() !== 'sargapay_cardano') {
+        return;
+    }
+
+    global $wpdb;
+    $row = $wpdb->get_row(
+        $wpdb->prepare(
+            "SELECT pay_address, order_amount, testnet FROM {$wpdb->prefix}wc_sargapay_address WHERE order_id = %d LIMIT 1",
+            $order->get_id()
+        )
+    );
+
+    $address = $row ? $row->pay_address : (string) $order->get_meta('sargapay_payment_address', true);
+    $total   = $row ? $row->order_amount : (string) $order->get_meta('sargapay_ada_amount', true);
+    $testnet = $row ? ((int) $row->testnet === 1) : false;
+
+    if ($address === '' || $total === '') {
+        if ($plain_text) {
+            echo esc_html__('Your Cardano payment instructions will be sent shortly.', 'sargapay') . "\n\n";
+        } else {
+            echo '<p>' . esc_html__('Your Cardano payment instructions will be sent shortly.', 'sargapay') . '</p>';
+        }
+        return;
+    }
+
+    $gateways  = WC()->payment_gateways->payment_gateways();
+    $gateway   = isset($gateways['sargapay_cardano']) ? $gateways['sargapay_cardano'] : null;
+    $time_wait = $gateway ? max(1, (int) $gateway->time_wait) : 24;
+
+    if ($plain_text) {
+        echo "\n" . esc_html__('CARDANO (ADA) PAYMENT INSTRUCTIONS', 'sargapay') . "\n";
+        if ($testnet) {
+            echo esc_html__('Network: Preview Testnet (tADA)', 'sargapay') . "\n";
+        }
+        echo esc_html__('Amount Due:', 'sargapay') . ' ' . $total . " ADA\n";
+        echo esc_html__('Payment Address:', 'sargapay') . ' ' . $address . "\n";
+        echo sprintf(
+            _nx(
+                'Please send payment within %d hour before your order expires automatically.',
+                'Please send payment within %d hours before your order expires automatically.',
+                $time_wait,
+                'Number of Hours',
+                'sargapay'
+            ),
+            $time_wait
+        ) . "\n\n";
+    } else {
+        echo sargapay_build_payment_email_html(array(
+            'testnet'   => $testnet,
+            'total_ada' => $total,
+            'address'   => $address,
+            'time_wait' => $time_wait,
+            'qr_src'    => '',
+            'order_id'  => $order->get_id(),
+            'accent'    => ($gateway && !empty($gateway->ui_accent_color)) ? $gateway->ui_accent_color : '#2563eb',
+        ));
+    }
 }
 
-
-// @email - Email address of the reciever
-// @subject - Subject of the email
-// @heading - Heading to place inside of the woocommerce template
-// @message - Body content (can be HTML)
-// @attachments - Attach Files
-function sargapay_send_email_woocommerce_style($email, $subject, $testnet_bool, $total, $address, $path, $name)
+/**
+ * Build clean, modern, copy-paste-safe HTML for Cardano payment instructions emails.
+ *
+ * @param array $args
+ * @return string
+ */
+function sargapay_build_payment_email_html(array $args)
 {
+    $testnet   = !empty($args['testnet']);
+    $total_ada = (string) ($args['total_ada'] ?? '');
+    $address   = (string) ($args['address'] ?? '');
+    $time_wait = max(1, (int) ($args['time_wait'] ?? 24));
+    $qr_src    = (string) ($args['qr_src'] ?? '');
+    $order_id  = !empty($args['order_id']) ? absint($args['order_id']) : 0;
+    $accent    = !empty($args['accent']) && preg_match('/^#[0-9a-fA-F]{6}$/', $args['accent'])
+        ? $args['accent']
+        : '#2563eb';
 
-  // Define headers html emails
-  $headers[] = 'From: ' . get_option('blogname') . ' <' . get_option('admin_email') . '>';
-  // Mensaje del Pool Sarga
-  $ad  = "<p style='font-weight: bold; text-align: center;'>Tienes Cardano ADA ponlo a trabajar en el pool de staking <a href='https://cardano.sargatxet.cloud/' target='_blank'>SARGATXET</a></p>";
-  $ad .= "<table style='text-align:center; margin-left: auto; margin-right: auto;'>
-            <tr style='text-align:center;'>              
-              <th><a href='https://cardano.sargatxet.cloud/'>Website</a></th>
-              <th><a href='https://discord.gg/X6Ruku9q42'>Discord</a></th>
-            </tr>  
-          </table>";
-  $ad .= "<p style='font-weight: bold; text-align: center;'>Powered by Sargatxet</p>";
-  // Add Embed ID
-  if (file_exists($path)) {
-    $phpmailerInitAction = function (&$phpmailer) use ($path, $name) {
-      $phpmailer->SMTPKeepAlive = true;
-      $phpmailer->AddEmbeddedImage($path, 'qrimg', $name);
-    };
-    add_action('phpmailer_init',  $phpmailerInitAction);
-    // Load QR Img
-    $attachment = array($path);
-  } else {
-    $attachment = array();
-  }
+    $window_text = sprintf(
+        _nx(
+            'Please send payment within %d hour before your order expires automatically.',
+            'Please send payment within %d hours before your order expires automatically.',
+            $time_wait,
+            'Number of Hours',
+            'sargapay'
+        ),
+        $time_wait
+    );
 
-  $time_wait = WC()->payment_gateways->payment_gateways()['sargapay_cardano']->time_wait;
+    $orders_url = function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('orders') : '';
 
-  $subject = __("Payment Instructions ", 'sargapay') . get_bloginfo('name');
-  $heading = __("Payment Instructions ", 'sargapay');
-  $message =  "<h2 style='overflow-wrap:anywhere;'>" . esc_html(sprintf(_nx('Remember that you have %d hour to pay for your order before it\'s automatically canceled.', 'Remember that you have %d hours to pay for your order before it\'s automatically canceled.', $time_wait, 'Number of Hours', 'sargapay'), $time_wait))  . "<h2>";
-  $message .= "</h2><h2>" . esc_html(__('Total Amount in ADA ', 'sargapay')) . $total . "</h2>";
-  if ($testnet_bool) {
-    $message .= "<h3>" . esc_html(__(' TESTNET ADDRESS', 'sargapay')) . "</h3>";
-  } else {
-    $message .= "<h3>" . esc_html(__("Address", 'sargapay')) . "</h3>";
-  }
-  $message .= '<div><img src="cid:qrimg" style="margin-left: auto; margin-right: auto;"></div>';
-  $message .= "<p style='font-weight: bold;'>" . sargapay_adrress_break($address) . "</p>";
-  $message .= "<p>" . esc_html(__('You can verify the payment address and amount if you login and go to my-account/orders', 'sargapay')) . "</p>";
-  $message .= $ad;
-  // Get woocommerce mailer from instance
-  $mailer = WC()->mailer();
+    ob_start();
+    ?>
+    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;margin:16px 0 24px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;">
+        <div style="margin-bottom:16px;">
+            <span style="display:inline-block;background:#eff6ff;color:<?php echo esc_attr($accent); ?>;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;">
+                &#8371; <?php echo esc_html__('Cardano ADA', 'sargapay'); ?>
+            </span>
+            <?php if ($testnet) : ?>
+                <span style="display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;margin-left:6px;text-transform:uppercase;">
+                    <?php echo esc_html__('Testnet (Preview)', 'sargapay'); ?>
+                </span>
+            <?php endif; ?>
+        </div>
 
-  // Wrap message using woocommerce html email template
-  $wrapped_message = $mailer->wrap_message($heading, $message);
+        <h2 style="margin:0 0 6px 0;font-size:18px;font-weight:700;color:#0f172a;line-height:1.3;">
+            <?php
+            if ($order_id > 0) {
+                echo esc_html(sprintf(__('Complete your Cardano payment for Order #%d', 'sargapay'), $order_id));
+            } else {
+                echo esc_html__('Complete your Cardano payment', 'sargapay');
+            }
+            ?>
+        </h2>
+        <p style="margin:0 0 18px 0;font-size:14px;color:#475569;line-height:1.5;">
+            <?php echo esc_html($window_text); ?>
+        </p>
 
-  // Create new WC_Email instance
-  $wc_email = new WC_Email;
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-spacing:0 10px;margin-bottom:16px;">
+            <tr>
+                <td style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;margin-bottom:4px;">
+                        <?php echo esc_html__('Exact Amount Due', 'sargapay'); ?>
+                    </div>
+                    <div style="font-size:22px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;">
+                        <?php echo esc_html($total_ada); ?> &#8371;
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;margin-bottom:6px;">
+                        <?php echo $testnet ? esc_html__('Testnet Payment Address', 'sargapay') : esc_html__('Payment Address', 'sargapay'); ?>
+                    </div>
+                    <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#0f172a;word-break:break-all;overflow-wrap:anywhere;">
+                        <?php echo esc_html($address); ?>
+                    </div>
+                </td>
+            </tr>
+        </table>
 
-  // Style the wrapped message with woocommerce inline styles
-  $html_message = $wc_email->style_inline($wrapped_message);
+        <?php if ($qr_src !== '') : ?>
+            <div style="text-align:center;margin:20px 0;">
+                <div style="display:inline-block;padding:12px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;">
+                    <img src="<?php echo esc_attr($qr_src); ?>"
+                         alt="<?php echo esc_attr__('Cardano Payment QR Code', 'sargapay'); ?>"
+                         width="200"
+                         height="200"
+                         style="display:block;width:200px;height:200px;margin:0 auto;border:0;" />
+                </div>
+                <div style="font-size:12px;color:#64748b;margin-top:8px;">
+                    <?php echo esc_html__('Scan with any Cardano mobile wallet to pay', 'sargapay'); ?>
+                </div>
+            </div>
+        <?php endif; ?>
 
-  // Send the email using wordpress mail function
-  add_filter('wp_mail_content_type', 'sargapay_custom_email_content_type');
-  wp_mail($email, $subject, $html_message, $headers, $attachment);
-  // Clean Attachments and header
-  remove_filter('wp_mail_content_type', 'sargapay_custom_email_content_type');
-  if (file_exists($path)) {
-    remove_action('phpmailer_init', $phpmailerInitAction);
-    unlink($path);
-  }
+        <p style="margin:16px 0 0 0;font-size:12.5px;color:#64748b;line-height:1.5;border-top:1px solid #f1f5f9;padding-top:14px;">
+            <?php
+            if ($orders_url !== '') {
+                printf(
+                    wp_kses(
+                        /* translators: %s: link to customer orders page */
+                        __('You can verify this payment address and live order status anytime in <a href="%s" style="color:%s;text-decoration:underline;">My Account &rarr; Orders</a>.', 'sargapay'),
+                        array('a' => array('href' => array(), 'style' => array()))
+                    ),
+                    esc_url($orders_url),
+                    esc_attr($accent)
+                );
+            } else {
+                echo esc_html__('You can verify this payment address and order status anytime in your account orders page.', 'sargapay');
+            }
+            ?>
+        </p>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
+/**
+ * Send dedicated WooCommerce-styled Cardano payment instructions email with in-memory embedded QR code.
+ *
+ * @param string $email
+ * @param string $subject
+ * @param bool   $testnet_bool
+ * @param string $total
+ * @param string $address
+ * @param string $png_bytes Raw PNG bytes (or legacy file path if provided)
+ * @param string $name      Attachment filename
+ * @param int    $order_id  Optional WooCommerce order ID
+ */
+function sargapay_send_email_woocommerce_style($email, $subject, $testnet_bool, $total, $address, $png_bytes = '', $name = 'cardano-qr.png', $order_id = 0)
+{
+    if (!is_email($email)) {
+        return false;
+    }
+
+    $gateways  = WC()->payment_gateways->payment_gateways();
+    $gateway   = isset($gateways['sargapay_cardano']) ? $gateways['sargapay_cardano'] : null;
+    $time_wait = $gateway ? max(1, (int) $gateway->time_wait) : 24;
+    $accent    = ($gateway && !empty($gateway->ui_accent_color)) ? $gateway->ui_accent_color : '#2563eb';
+
+    // Support both raw in-memory PNG bytes and legacy file paths cleanly.
+    $raw_png = '';
+    if (is_string($png_bytes) && $png_bytes !== '') {
+        if (strpos($png_bytes, "\x89PNG\r\n\x1a\n") === 0) {
+            $raw_png = $png_bytes;
+        } elseif (file_exists($png_bytes) && is_readable($png_bytes)) {
+            $raw_png = (string) file_get_contents($png_bytes);
+        }
+    }
+
+    $has_qr = ($raw_png !== '');
+    $phpmailerInitAction = null;
+
+    if ($has_qr) {
+        $safe_filename = sanitize_file_name($name ?: 'cardano-qr.png');
+        $phpmailerInitAction = function (&$phpmailer) use ($raw_png, $safe_filename) {
+            $phpmailer->addStringEmbeddedImage($raw_png, 'qrimg', $safe_filename, 'base64', 'image/png');
+        };
+        add_action('phpmailer_init', $phpmailerInitAction);
+    }
+
+    $site_name = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+    $mail_subject = !empty($subject)
+        ? $subject
+        : sprintf(__('Cardano Payment Instructions — %s', 'sargapay'), $site_name);
+    $heading = $order_id > 0
+        ? sprintf(__('Payment Instructions for Order #%d', 'sargapay'), $order_id)
+        : __('Cardano Payment Instructions', 'sargapay');
+
+    $body_html = sargapay_build_payment_email_html(array(
+        'testnet'   => (bool) $testnet_bool,
+        'total_ada' => $total,
+        'address'   => $address,
+        'time_wait' => $time_wait,
+        'qr_src'    => $has_qr ? 'cid:qrimg' : '',
+        'order_id'  => $order_id,
+        'accent'    => $accent,
+    ));
+
+    $mailer          = WC()->mailer();
+    $wrapped_message = $mailer->wrap_message($heading, $body_html);
+    $wc_email        = new WC_Email();
+    $html_message    = $wc_email->style_inline($wrapped_message);
+
+    $headers = array(
+        'Content-Type: text/html; charset=UTF-8',
+        'From: ' . $site_name . ' <' . get_option('admin_email') . '>',
+    );
+
+    add_filter('wp_mail_content_type', 'sargapay_custom_email_content_type');
+    $sent = wp_mail($email, $mail_subject, $html_message, $headers);
+    remove_filter('wp_mail_content_type', 'sargapay_custom_email_content_type');
+
+    if ($phpmailerInitAction !== null) {
+        remove_action('phpmailer_init', $phpmailerInitAction);
+    }
+
+    return $sent;
 }
 
 function sargapay_custom_email_content_type()
 {
-  return 'text/html';
-}
-
-function sargapay_adrress_break($address)
-{
-  $new_address = '';
-  $address_1 = explode('>', $address);
-  $sizeof = sizeof($address_1);
-  for ($i = 0; $i < $sizeof; ++$i) {
-    $address_2 = explode('<', $address_1[$i]);
-    if (!empty($address_2[0])) {
-      $new_address .= preg_replace('#([^\n\r .]{60})#i', '\\1  ', $address_2[0]);
-    }
-    if (!empty($address_2[1])) {
-      $new_address .= '<' . $address_2[1] . '>';
-    }
-  }
-  return $new_address;
+    return 'text/html';
 }

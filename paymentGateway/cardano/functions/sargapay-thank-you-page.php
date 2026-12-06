@@ -158,15 +158,21 @@ function sargapay_thank_you_text($thank_you_title, $order)
     <?php
     $card_html = ob_get_clean();
 
-    // Send payment instructions email
-    $url_img      = $qr->QR_URL($payment_address);
-    $email        = $order->get_billing_email();
-    $subject      = __('Payment Instructions ', 'sargapay') . get_bloginfo('name');
-    $file_name    = $payment_address . '.png';
-    $testnet_bool = $query_address[0]->testnet;
+    // Send payment instructions email once per order (guarded against Thank You page refreshes).
+    if (!$order->get_meta('_sargapay_instructions_email_sent', true)) {
+        $png_bytes    = $qr->generate_png_bytes($payment_address);
+        $email        = $order->get_billing_email();
+        $site_name    = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+        $subject      = sprintf(__('Cardano Payment Instructions for Order #%d — %s', 'sargapay'), $order_id, $site_name);
+        $file_name    = 'cardano-order-' . $order_id . '-qr.png';
+        $testnet_bool = (bool) $query_address[0]->testnet;
 
-    require_once SARGAPAY_PATH . 'paymentGateway/cardano/functions/sargapay-send-email.php';
-    sargapay_send_email_woocommerce_style($email, $subject, $testnet_bool, $total_ada, $payment_address, $url_img, $file_name);
+        require_once SARGAPAY_PATH . 'paymentGateway/cardano/functions/sargapay-send-email.php';
+        sargapay_send_email_woocommerce_style($email, $subject, $testnet_bool, $total_ada, $payment_address, $png_bytes, $file_name, $order_id);
+
+        $order->update_meta_data('_sargapay_instructions_email_sent', time());
+        $order->save();
+    }
 
     return $thank_you_title . $card_html;
 }
